@@ -35,10 +35,27 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
     user unless user&.staff?
   end
 
+  def after_authenticate(auth_token, existing_account: nil)
+    result = super
+    raise_to_basic_user(result.user) if result.user && primary_email_verified?(auth_token)
+    result
+  end
+
   # after_create_account gets the session-restored result, not the OmniAuth hash,
   # so email_valid is the verified signal that survives to account creation.
   def after_create_account(user, auth_result)
     super
-    TrustLevelGranter.grant(TrustLevel[1], user) if auth_result.email_valid
+    raise_to_basic_user(user) if auth_result.email_valid
+  end
+
+  private
+
+  # A verified Speckle email earns at least TL1, but a moderator's decision wins:
+  # TrustLevelGranter only raises, yet ignores locks and silencing (spec
+  # requirement 7, ADR-0001).
+  def raise_to_basic_user(user)
+    return if user.manual_locked_trust_level.present? || user.silenced? || user.suspended?
+
+    TrustLevelGranter.grant(TrustLevel[1], user)
   end
 end
