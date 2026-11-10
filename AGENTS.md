@@ -28,7 +28,9 @@ To point a dev forum at a local Speckle server, set the hidden settings
 `speckle_login_server_url` (API, e.g. `http://localhost:3000`) and
 `speckle_login_frontend_url` (web app, e.g. `http://localhost:8081`) from the
 rails console. They're hidden on purpose: no admin can repoint production at
-another server.
+another server. The app id (`spklforum`) is fixed and hidden the same way, so
+the local server needs `FF_COMMUNITY_FORUM_APP_ENABLED=true`, and its forum
+app's redirect pointed at the dev forum, for the sign-in to complete.
 
 ## Conventions
 
