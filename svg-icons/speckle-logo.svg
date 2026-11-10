@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg">
   <symbol id="speckle-logo" viewBox="0 0 20 20">
-    <path d="M17.1646 0L0 0.91537V17.5418L2.83533 20L20 19.0846V2.45824L17.1646 0Z" fill="currentColor"/>
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M17.1647 0L0 0.91537L2.83535 3.37361L20 2.45824L17.1647 0Z" fill="currentColor" fill-opacity="0.55"/>
-    <path fill-rule="evenodd" clip-rule="evenodd" d="M2.83535 3.37342L0 0.915176V17.5416L2.83535 19.9998V3.37342Z" fill="currentColor" fill-opacity="0.75"/>
+    <path d="M17.1646 0L0 0.91537V17.5418L2.83533 20L20 19.0846V2.45824L17.1646 0Z" fill="#FAFCFD"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M17.1647 0L0 0.91537L2.83535 3.37361L20 2.45824L17.1647 0Z" fill="#CEDDF0"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M2.83535 3.37342L0 0.915176V17.5416L2.83535 19.9998V3.37342Z" fill="#7399D4"/>
   </symbol>
 </svg>
