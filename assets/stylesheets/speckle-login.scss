@@ -1,7 +1,7 @@
 // Solid primary, like frontend-3's primary UButton, so Speckle reads as the main
-// call to action among the sign-in options. The --sp-* tokens come from
-// speckle-community-theme; Discourse's own primary-button colours are the fallback.
-.btn-social.speckle {
+// call to action among the sign-in options. Falls back to Discourse's own
+// primary-button colours when the forum theme defines no --sp-* tokens.
+.btn-social.speckle.btn {
   gap: 0.5em;
   background: var(--sp-primary, var(--tertiary));
   color: var(--sp-text-inverted, var(--secondary));
@@ -9,7 +9,9 @@
   border-radius: 6px;
   font-weight: 500;
 
-  .d-icon {
+  // Discourse turns social-button icons black on hover (.btn-social.btn:hover .d-icon).
+  .d-icon,
+  &:hover .d-icon {
     color: inherit;
   }
 
@@ -23,4 +25,10 @@
     outline: 2px solid var(--sp-primary, var(--tertiary));
     outline-offset: 2px;
   }
+}
+
+// The login page borders every social button by id; Discourse ID overrides it
+// the same way.
+#login-buttons .btn-social.speckle {
+  border-color: transparent;
 }

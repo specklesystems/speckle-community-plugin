@@ -8,9 +8,10 @@ config gets synced here; the rules that apply are linked below.
 ## Read first
 
 - **Spec and ADRs**: `specs/2026-11-forum-speckle-login/`. Behaviour, numbered
-  requirements, rollout, and the two decisions every change has to respect:
+  requirements, rollout, and the decisions every change has to respect:
   - [ADR-0001](specs/2026-11-forum-speckle-login/adr/0001-verified-speckle-email-as-forum-trust.md): Speckle's `verified` flag governs linking and TL1, and staff are never auto-linked
   - [ADR-0002](specs/2026-11-forum-speckle-login/adr/0002-pkce-only-session-bound-verifier.md): PKCE only, with the session-bound verifier as the anti-forgery check
+  - [ADR-0003](specs/2026-11-forum-speckle-login/adr/0003-trust-enterprise-licensed-servers.md): Enterprise-licensed servers are trusted too, once the forum verifies their licence (mechanism open in FEA-783)
 - **Tickets**: Linear project P-ENG-500 (Engineering). Claim a ticket before
   starting it: In Progress, assigned to you ([ticket workflow](https://github.com/specklesystems/speckle-atlas/blob/main/atlas/agents/instructions/ticket-workflow.md)).
 
