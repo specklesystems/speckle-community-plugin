@@ -1,0 +1,27 @@
+# Discourse plugins run inside Discourse core, so tests and lint run in
+# Discourse's own test image instead of a local Ruby/Postgres/Redis setup.
+
+[vars]
+image = "discourse/discourse_test:release"
+plugin = "speckle-community-auth-plugin"
+mount = "-v {{config_root}}:/var/www/discourse/plugins/speckle-community-auth-plugin"
+
+[tasks.test]
+description = "Run the plugin's specs in the Discourse test image (pass a spec path to narrow)"
+run = "docker run --rm -e SKIP_CORE=1 -e RUBY_ONLY=1 -e NO_UPDATE=1 -e SINGLE_PLUGIN={{vars.plugin}} {{vars.mount}} {{vars.image}}"
+
+[tasks.lint]
+description = "Run rubocop, syntax_tree and the locale linter as CI does, in the Discourse test image"
+run = '''
+docker run --rm {{vars.mount}} --entrypoint bash {{vars.image}} -c '
+  set -e
+  cd /var/www/discourse
+  bundle exec rubocop plugins/{{vars.plugin}}
+  bundle exec stree check --print-width=100 --plugins=plugin/trailing_comma,plugin/disable_auto_ternary $(cd plugins/{{vars.plugin}} && find . -name "*.rb" -not -path "./node_modules/*" | sed "s#^./#plugins/{{vars.plugin}}/#")
+  bundle exec ruby script/i18n_lint.rb "plugins/{{vars.plugin}}/config/locales/{client,server}.en.yml"
+'
+'''
+
+[tasks.pull]
+description = "Pull the latest Discourse test image"
+run = "docker pull {{vars.image}}"

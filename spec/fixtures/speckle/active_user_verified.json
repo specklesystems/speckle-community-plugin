@@ -1,0 +1,11 @@
+{
+  "data": {
+    "activeUser": {
+      "id": "3a9c1f0e2b",
+      "email": "ada@example-engineering.com",
+      "verified": true,
+      "name": "Ada Lovelace",
+      "avatar": "https://app.speckle.systems/api/v1/users/3a9c1f0e2b/profile/7f3e2d1c0b"
+    }
+  }
+}

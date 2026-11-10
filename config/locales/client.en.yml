@@ -1,0 +1,12 @@
+en:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          speckle_community_auth: "Speckle login"
+  js:
+    login:
+      speckle:
+        name: "Speckle"
+        title: "Log in with Speckle"
+        message: "Logging in with Speckle (make sure pop-up blockers are not enabled)"
