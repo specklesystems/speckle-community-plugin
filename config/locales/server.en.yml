@@ -1,0 +1,6 @@
+en:
+  site_settings:
+    speckle_login_enabled: "Show a “Log in with Speckle” button. Requires the Speckle app id."
+    speckle_login_app_id: "The id of the forum’s app on app.speckle.systems."
+    speckle_login_server_url: "Speckle server the forum signs users in with."
+    speckle_login_frontend_url: "Speckle web app URL for the sign-in page, when it differs from the server URL."

@@ -1,0 +1,34 @@
+// Solid Speckle blue with white text and logo, so it reads as the main call to
+// action in light and dark schemes alike. The blues are the logo's own faces;
+// white on them clears WCAG AA (4.5:1), which the scheme primaries don't.
+.btn-social.speckle.btn {
+  gap: 0.5em;
+  background: #136cff;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 500;
+
+  // Discourse turns social-button icons black on hover (.btn-social.btn:hover .d-icon).
+  .d-icon,
+  &:hover .d-icon {
+    color: inherit;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: #0357e1;
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #136cff;
+    outline-offset: 2px;
+  }
+}
+
+// The login page borders every social button by id; Discourse ID overrides it
+// the same way.
+#login-buttons .btn-social.speckle {
+  border-color: transparent;
+}

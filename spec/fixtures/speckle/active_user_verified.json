@@ -1,0 +1,11 @@
+{
+  "data": {
+    "activeUser": {
+      "id": "3a9c1f0e2b",
+      "name": "Ada Lovelace",
+      "email": "ada@example-engineering.com",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjXq3Zr9example=s96-c",
+      "verified": true
+    }
+  }
+}

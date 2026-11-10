@@ -116,7 +116,7 @@ Per the use-case honeycomb (ADR-0009):
 
 - SSO behaviour: shared sessions, synced logout, replacing the forum's
   other logins.
-- Servers other than app.speckle.systems.
+- Servers other than app.speckle.systems, in this first version. Enterprise-licensed servers come next (ADR-0003, FEA-783).
 - Syncing the profile after the account is created.
 - Fixing the server gaps in FEA-777.
 
@@ -124,3 +124,4 @@ Per the use-case honeycomb (ADR-0009):
 
 - [ADR-0001](adr/0001-verified-speckle-email-as-forum-trust.md): trust Speckle's verified flag for linking and TL1, except for staff accounts.
 - [ADR-0002](adr/0002-pkce-only-session-bound-verifier.md): PKCE only, with a session-bound verifier as the anti-forgery check.
+- [ADR-0003](adr/0003-trust-enterprise-licensed-servers.md): trust Enterprise-licensed servers, verified by their licence; amends ADR-0001's single server.
