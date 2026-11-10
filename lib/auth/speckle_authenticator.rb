@@ -28,10 +28,11 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
     auth_token.dig(:extra, :raw_info, :verified) == true
   end
 
-  # Email matching would also link admin and moderator accounts; ADR-0001 rules
-  # that out, so it stays off while there is no staff guard.
-  def match_by_email
-    false
+  # Admin and moderator accounts never link by email; staff link from their own
+  # preferences after a password and 2FA login (ADR-0001).
+  def find_user_by_email(auth_token)
+    user = super
+    user unless user&.staff?
   end
 
   # after_create_account gets the session-restored result, not the OmniAuth hash,

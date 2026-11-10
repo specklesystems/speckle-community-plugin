@@ -9,6 +9,12 @@
   border-radius: 6px;
   font-weight: 500;
 
+  // The cube is the blue logo everywhere else (e.g. Associated Accounts); on the
+  // blue button it takes the white-on-blue artwork's face colours.
+  --speckle-cube-front: #fafcfd;
+  --speckle-cube-top: #ceddf0;
+  --speckle-cube-left: #7399d4;
+
   // Discourse turns social-button icons black on hover (.btn-social.btn:hover .d-icon).
   .d-icon,
   &:hover .d-icon {
