@@ -8,9 +8,9 @@
 
 enabled_site_setting :speckle_login_enabled
 
-register_svg_icon "right-to-bracket"
+register_asset "stylesheets/speckle-login.scss"
 
 require_relative "lib/omniauth/strategies/speckle"
 require_relative "lib/auth/speckle_authenticator"
 
-auth_provider authenticator: Auth::SpeckleAuthenticator.new, icon: "right-to-bracket"
+auth_provider authenticator: Auth::SpeckleAuthenticator.new, icon: "speckle-logo"

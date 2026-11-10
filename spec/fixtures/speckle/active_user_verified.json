@@ -2,10 +2,10 @@
   "data": {
     "activeUser": {
       "id": "3a9c1f0e2b",
-      "email": "ada@example-engineering.com",
-      "verified": true,
       "name": "Ada Lovelace",
-      "avatar": "https://app.speckle.systems/api/v1/users/3a9c1f0e2b/profile/7f3e2d1c0b"
+      "email": "ada@example-engineering.com",
+      "avatar": "https://lh3.googleusercontent.com/a-/ALV-UjXq3Zr9example=s96-c",
+      "verified": true
     }
   }
 }

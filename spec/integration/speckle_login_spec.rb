@@ -103,8 +103,12 @@ describe "Log in with Speckle" do
     expect { SiteSetting.speckle_login_enabled = true }.to raise_error(Discourse::InvalidParameters)
   end
 
-  it "shows the Speckle button when switched on" do
+  it "shows the Speckle button, with the Speckle logo, when switched on" do
     expect(auth_provider_names).to include("speckle")
+
+    provider = response.parsed_body["auth_providers"].find { |p| p["name"] == "speckle" }
+    expect(provider["icon_override"]).to eq("speckle-logo")
+    expect(SvgSprite.bundle).to include('id="speckle-logo"')
   end
 
   it "sends the browser to the Speckle web app when it's served from another host" do
