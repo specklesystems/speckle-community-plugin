@@ -27,8 +27,9 @@ unchanged.
 - **Verified Speckle email:** at least Basic User (TL1).
 - **Unverified Speckle email:** can create a new account. It starts at TL0,
   and Discourse sends its own activation email. It never links to an existing
-  account. If the email matches one, they get a neutral message: "Verify your
-  email on Speckle, then sign in again."
+  account. If the email is already taken, Discourse's own flow handles it: the
+  same "check your email" screen either way, and the real owner is emailed, so
+  sign-in never reveals whether a forum account exists.
 - **Admin and moderator accounts:** never linked automatically. They link
   once from their forum preferences, after a password and 2FA login.
 

@@ -219,18 +219,96 @@ describe "Log in with Speckle" do
   context "when a forum account already uses the email" do
     fab!(:existing) { Fabricate(:user, email: "ada@example-engineering.com") }
 
-    before do
-      stub_token_exchange
-      stub_active_user(verified_user)
+    context "with a verified Speckle email" do
+      before do
+        stub_token_exchange
+        stub_active_user(verified_user)
+        stub_avatar_download
+      end
+
+      it "signs in to that account on the first Speckle sign-in" do
+        start_sign_in
+        finish_sign_in
+
+        expect(session[:current_user_id]).to eq(existing.id)
+      end
+
+      it "keeps signing in to that account after the Speckle email changes" do
+        start_sign_in
+        finish_sign_in
+        delete "/session/#{existing.username}.json"
+
+        stub_active_user(with_active_user(email: "ada.lovelace@example-engineering.com"))
+        start_sign_in
+        finish_sign_in
+
+        expect(session[:current_user_id]).to eq(existing.id)
+      end
+
+      it "matches a confirmed secondary forum email too" do
+        other = Fabricate(:user, email: "ada.personal@example.com")
+        Fabricate(:secondary_email, user: other, email: "ada.secondary@example-engineering.com")
+        stub_active_user(with_active_user(email: "ada.secondary@example-engineering.com"))
+
+        start_sign_in
+        finish_sign_in
+
+        expect(session[:current_user_id]).to eq(other.id)
+      end
     end
 
-    it "doesn't sign in to that account, and won't create a second one" do
-      start_sign_in
-      finish_sign_in
-      expect(session[:current_user_id]).to be_nil
+    %i[admin moderator].each do |role|
+      context "when that account is #{role == :admin ? "an admin" : "a moderator"}" do
+        before do
+          existing.update!(role => true)
+          stub_token_exchange
+          stub_active_user(verified_user)
+          stub_avatar_download
+        end
 
-      sign_up(username: "ada_duplicate")
-      expect(User.find_by(username: "ada_duplicate")).to be_nil
+        it "doesn't sign in to it from a verified Speckle email" do
+          start_sign_in
+          finish_sign_in
+
+          expect(session[:current_user_id]).to be_nil
+        end
+
+        it "links Speckle once its owner connects it from their preferences" do
+          sign_in(existing)
+          post "/auth/speckle?reconnect=true"
+          finish_sign_in
+
+          confirmation = URI.parse(response.redirect_url).path
+          get "#{confirmation}.json"
+          expect(response.parsed_body["provider_name"]).to eq("speckle")
+          post "#{confirmation}.json"
+          delete "/session/#{existing.username}.json"
+
+          start_sign_in
+          finish_sign_in
+          expect(session[:current_user_id]).to eq(existing.id)
+        end
+      end
+    end
+
+    context "with an unverified Speckle email" do
+      before do
+        stub_token_exchange
+        stub_active_user(with_active_user(verified: false))
+      end
+
+      it "doesn't sign in, and answers sign-up exactly as for a free address while telling the owner" do
+        start_sign_in
+        finish_sign_in
+        expect(session[:current_user_id]).to be_nil
+
+        expect { sign_up(username: "ada_duplicate") }.to change {
+          ActionMailer::Base.deliveries.count { |mail| mail.to == [existing.email] }
+        }.by(1)
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["success"]).to eq(true)
+        expect(User.find_by(username: "ada_duplicate")).to be_nil
+      end
     end
   end
 
