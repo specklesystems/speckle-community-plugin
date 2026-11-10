@@ -4,10 +4,10 @@
 [vars]
 image = "discourse/discourse_test:release"
 plugin = "speckle-community-auth-plugin"
-mount = "-v {{config_root}}:/var/www/discourse/plugins/speckle-community-auth-plugin"
+mount = "-v {{config_root}}:/var/www/discourse/plugins/{{vars.plugin}}"
 
 [tasks.test]
-description = "Run the plugin's specs in the Discourse test image (pass a spec path to narrow)"
+description = "Run the plugin's specs in the Discourse test image"
 run = "docker run --rm -e SKIP_CORE=1 -e RUBY_ONLY=1 -e NO_UPDATE=1 -e SINGLE_PLUGIN={{vars.plugin}} {{vars.mount}} {{vars.image}}"
 
 [tasks.lint]

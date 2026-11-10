@@ -7,7 +7,7 @@ speckle_community_auth:
     default: ""
     area: "authenticators"
   # Hidden so no admin can repoint sign-in at another Speckle server (spec
-  # requirement 3); developers set them from the rails console for a local server.
+  # requirement 3).
   speckle_login_server_url:
     default: "https://app.speckle.systems"
     hidden: true

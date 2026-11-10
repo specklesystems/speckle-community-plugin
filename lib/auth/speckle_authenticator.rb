@@ -28,8 +28,8 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
     auth_token.dig(:extra, :raw_info, :verified) == true
   end
 
-  # Off until ENG-11656 adds the staff guard, so this ticket alone never links
-  # an existing forum account (ADR-0001).
+  # Email matching would also link admin and moderator accounts; ADR-0001 rules
+  # that out, so it stays off while there is no staff guard.
   def match_by_email
     false
   end

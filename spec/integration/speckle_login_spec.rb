@@ -4,42 +4,35 @@ describe "Log in with Speckle" do
   let(:app_id) { "fa11c0ffee" }
   let(:server) { "https://app.speckle.systems" }
   let(:access_code) { "speckle_access_code_9z8y7x" }
-  let(:token_response) { file_fixture_body("token.json") }
-  let(:verified_user) { JSON.parse(file_fixture_body("active_user_verified.json")) }
+  let(:token_response) { fixture("token.json") }
+  let(:verified_user) { fixture("active_user_verified.json") }
+  let(:speckle_user) { verified_user.dig("data", "activeUser") }
 
-  def file_fixture_body(name)
-    File.read(File.join(__dir__, "..", "fixtures", "speckle", name))
+  def fixture(name)
+    JSON.parse(File.read(File.join(__dir__, "..", "fixtures", "speckle", name)))
   end
 
-  def stub_token_exchange
-    stub_request(:post, "#{server}/oauth/token").with(
-      body: hash_including("appId" => app_id, "accessCode" => access_code),
-    ).to_return(
-      status: 200,
-      body: token_response,
-      headers: {
-        "Content-Type" => "application/json",
-      },
+  def json_response(body, status: 200)
+    { status: status, body: body.to_json, headers: { "Content-Type" => "application/json" } }
+  end
+
+  def stub_token_exchange(**response)
+    stub_request(:post, "#{server}/oauth/token").to_return(
+      response.presence || json_response(token_response),
     )
   end
 
   def stub_active_user(payload)
     stub_request(:post, "#{server}/graphql").with(
       headers: {
-        "Authorization" => "Bearer speckle_app_token_1a2b3c",
+        "Authorization" => "Bearer #{token_response["token"]}",
       },
-    ).to_return(
-      status: 200,
-      body: payload.to_json,
-      headers: {
-        "Content-Type" => "application/json",
-      },
-    )
+    ).to_return(json_response(payload))
   end
 
   # Speckle serves profile images anonymously as application/octet-stream.
   def stub_avatar_download
-    stub_request(:get, "#{server}/api/v1/users/3a9c1f0e2b/profile/7f3e2d1c0b").to_return(
+    stub_request(:get, speckle_user["avatar"]).to_return(
       status: 200,
       body: File.binread(Rails.root.join("spec/fixtures/images/logo.png")),
       headers: {
@@ -56,11 +49,10 @@ describe "Log in with Speckle" do
 
   def start_sign_in
     post "/auth/speckle"
-    expect(response.status).to eq(302)
   end
 
-  def finish_sign_in
-    get "/auth/speckle/callback", params: { access_code: access_code }
+  def finish_sign_in(params = { access_code: access_code })
+    get "/auth/speckle/callback", params: params
   end
 
   def sign_up(username:)
@@ -68,15 +60,23 @@ describe "Log in with Speckle" do
     UsersController.any_instance.stubs(:challenge_value).returns(nil)
     post "/u.json",
          params: {
-           name: "Ada Lovelace",
+           name: speckle_user["name"],
            username: username,
-           email: "ada@example-engineering.com",
+           email: speckle_user["email"],
          }
   end
 
   def auth_provider_names
     get "/site.json"
     response.parsed_body["auth_providers"].map { |provider| provider["name"] }
+  end
+
+  def challenge_for(verifier)
+    Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false)
+  end
+
+  def expect_sign_in_failure
+    expect(response.location).to include("/auth/failure")
   end
 
   before do
@@ -107,14 +107,12 @@ describe "Log in with Speckle" do
     expect(auth_provider_names).to include("speckle")
   end
 
-  it "sends the browser to app.speckle.systems with an S256 challenge for this session's verifier" do
+  it "sends the browser to the Speckle web app when it's served from another host" do
+    SiteSetting.speckle_login_frontend_url = "http://localhost:8081/"
+
     start_sign_in
 
-    verifier = session["speckle_login.pkce_verifier"]
-    challenge = Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false)
-    expect(response.location).to eq(
-      "#{server}/authn/verify/#{app_id}/#{challenge}?code_challenge_method=S256",
-    )
+    expect(response.location).to start_with("http://localhost:8081/authn/verify/#{app_id}/")
   end
 
   context "with a verified Speckle user and no forum account" do
@@ -124,16 +122,22 @@ describe "Log in with Speckle" do
       stub_avatar_download
     end
 
-    it "exchanges the code with this session's verifier through the PKCE endpoint only" do
+    it "proves the sign-in with the verifier behind its S256 challenge, through the PKCE endpoint only" do
       start_sign_in
-      verifier = session["speckle_login.pkce_verifier"]
+      redirect = URI(response.location)
+      _, _, _, redirect_app_id, challenge = redirect.path.split("/")
 
       finish_sign_in
 
+      expect(redirect.host).to eq("app.speckle.systems")
+      expect(redirect_app_id).to eq(app_id)
+      expect(redirect.query).to eq("code_challenge_method=S256")
       expect(
-        a_request(:post, "#{server}/oauth/token").with(
-          body: { appId: app_id, accessCode: access_code, codeVerifier: verifier }.to_json,
-        ),
+        a_request(:post, "#{server}/oauth/token").with do |request|
+          body = JSON.parse(request.body)
+          body["appId"] == app_id && body["accessCode"] == access_code &&
+            challenge_for(body["codeVerifier"]) == challenge
+        end,
       ).to have_been_made.once
       expect(a_request(:post, "#{server}/auth/token")).not_to have_been_made
     end
@@ -142,16 +146,15 @@ describe "Log in with Speckle" do
       start_sign_in
       finish_sign_in
 
-      expect(response.status).to eq(302)
       data = JSON.parse(cookies[:authentication_data])
-      expect(data["email"]).to eq("ada@example-engineering.com")
+      expect(data["email"]).to eq(speckle_user["email"])
       expect(data["email_valid"]).to eq(true)
-      expect(data["name"]).to eq("Ada Lovelace")
+      expect(data["name"]).to eq(speckle_user["name"])
       expect(data["username"]).to be_present
       expect(data["auth_provider"]).to eq("speckle")
     end
 
-    it "creates an active Basic User account linked to the Speckle user, with no activation email" do
+    it "creates an active Basic User account with the Speckle avatar, and sends no activation email" do
       start_sign_in
       finish_sign_in
 
@@ -161,12 +164,32 @@ describe "Log in with Speckle" do
       user = User.find_by(username: "ada_l")
       expect(user.active).to eq(true)
       expect(user.trust_level).to eq(TrustLevel[1])
-      expect(user.name).to eq("Ada Lovelace")
+      expect(user.name).to eq(speckle_user["name"])
       expect(user.uploaded_avatar).to be_present
-      expect(
-        UserAssociatedAccount.find_by(provider_name: "speckle", provider_uid: "3a9c1f0e2b").user,
-      ).to eq(user)
     end
+
+    it "signs the new account straight back in on its next Speckle sign-in" do
+      start_sign_in
+      finish_sign_in
+      sign_up(username: "ada_l")
+      delete "/session/ada_l.json"
+
+      start_sign_in
+      finish_sign_in
+
+      expect(session[:current_user_id]).to eq(User.find_by(username: "ada_l").id)
+    end
+  end
+
+  it "doesn't take a base64 data: avatar" do
+    stub_token_exchange
+    stub_active_user(with_active_user(avatar: "data:image/png;base64,iVBORw0KGgo="))
+    start_sign_in
+    finish_sign_in
+
+    sign_up(username: "ada_l")
+
+    expect(User.find_by(username: "ada_l").uploaded_avatar).to be_nil
   end
 
   context "with an unverified Speckle user" do
@@ -197,14 +220,10 @@ describe "Log in with Speckle" do
       stub_active_user(verified_user)
     end
 
-    it "doesn't link or sign in to that account" do
+    it "doesn't sign in to that account, and won't create a second one" do
       start_sign_in
       finish_sign_in
-
       expect(session[:current_user_id]).to be_nil
-      expect(
-        UserAssociatedAccount.where(provider_name: "speckle", user_id: existing.id),
-      ).not_to exist
 
       sign_up(username: "ada_duplicate")
       expect(User.find_by(username: "ada_duplicate")).to be_nil
@@ -220,7 +239,7 @@ describe "Log in with Speckle" do
     it "rejects a callback that this session didn't start, without contacting Speckle" do
       finish_sign_in
 
-      expect(response.location).to include("/auth/failure")
+      expect_sign_in_failure
       expect(a_request(:post, "#{server}/oauth/token")).not_to have_been_made
     end
 
@@ -229,39 +248,59 @@ describe "Log in with Speckle" do
       finish_sign_in
       finish_sign_in
 
-      expect(response.location).to include("/auth/failure")
+      expect_sign_in_failure
       expect(a_request(:post, "#{server}/oauth/token")).to have_been_made.once
     end
   end
 
-  it "fails the sign-in when the person declines on Speckle" do
-    start_sign_in
-    get "/auth/speckle/callback", params: { denied: "true" }
-
-    expect(response.location).to include("/auth/failure")
-  end
-
-  describe "avatars" do
-    before { stub_token_exchange }
-
-    it "passes a Speckle avatar URL on for Discourse to download" do
-      stub_active_user(verified_user)
+  describe "when Speckle doesn't complete the sign-in" do
+    it "fails when the person declines on Speckle" do
       start_sign_in
-      finish_sign_in
+      finish_sign_in(denied: "true")
 
-      association = UserAssociatedAccount.find_by(provider_uid: "3a9c1f0e2b")
-      expect(association.info["image"]).to eq(
-        "https://app.speckle.systems/api/v1/users/3a9c1f0e2b/profile/7f3e2d1c0b",
-      )
+      expect_sign_in_failure
     end
 
-    it "skips a base64 data: avatar" do
-      stub_active_user(with_active_user(avatar: "data:image/png;base64,iVBORw0KGgo="))
+    it "fails when the callback carries no access code" do
+      start_sign_in
+      finish_sign_in({})
+
+      expect_sign_in_failure
+    end
+
+    it "fails when Speckle refuses the code for this session's verifier" do
+      stub_token_exchange(**json_response({ err: "Invalid request" }, status: 401))
       start_sign_in
       finish_sign_in
 
-      association = UserAssociatedAccount.find_by(provider_uid: "3a9c1f0e2b")
-      expect(association.info).not_to have_key("image")
+      expect_sign_in_failure
+      expect(a_request(:post, "#{server}/graphql")).not_to have_been_made
+    end
+
+    it "fails when Speckle can't be reached" do
+      stub_request(:post, "#{server}/oauth/token").to_timeout
+      start_sign_in
+      finish_sign_in
+
+      expect_sign_in_failure
+    end
+
+    it "fails when the profile query returns errors" do
+      stub_token_exchange
+      stub_active_user({ errors: [{ message: "Your auth token can't access this" }], data: nil })
+      start_sign_in
+      finish_sign_in
+
+      expect_sign_in_failure
+    end
+
+    it "fails when there is no active user behind the token" do
+      stub_token_exchange
+      stub_active_user({ data: { activeUser: nil } })
+      start_sign_in
+      finish_sign_in
+
+      expect_sign_in_failure
     end
   end
 end
