@@ -1,10 +1,10 @@
-// Solid primary, like frontend-3's primary UButton, so Speckle reads as the main
-// call to action among the sign-in options. Falls back to Discourse's own
-// primary-button colours when the forum theme defines no --sp-* tokens.
+// Solid Speckle blue with white text and logo, so it reads as the main call to
+// action in light and dark schemes alike. The blues are the logo's own faces;
+// white on them clears WCAG AA (4.5:1), which the scheme primaries don't.
 .btn-social.speckle.btn {
   gap: 0.5em;
-  background: var(--sp-primary, var(--tertiary));
-  color: var(--sp-text-inverted, var(--secondary));
+  background: #136cff;
+  color: #fff;
   border: 1px solid transparent;
   border-radius: 6px;
   font-weight: 500;
@@ -17,12 +17,12 @@
 
   &:hover,
   &:focus-visible {
-    background: var(--sp-primary-hover, var(--tertiary-hover));
-    color: var(--sp-text-inverted, var(--secondary));
+    background: #0357e1;
+    color: #fff;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--sp-primary, var(--tertiary));
+    outline: 2px solid #136cff;
     outline-offset: 2px;
   }
 }
