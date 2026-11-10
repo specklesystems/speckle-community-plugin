@@ -71,6 +71,12 @@ describe "Log in with Speckle" do
     response.parsed_body["auth_providers"].map { |provider| provider["name"] }
   end
 
+  # Logging out with DELETE /session leaves the auth cookie in a request spec, so a
+  # follow-up sign-in would pass without the plugin doing anything; reset! doesn't.
+  def open_new_browser
+    reset!
+  end
+
   def challenge_for(verifier)
     Base64.urlsafe_encode64(Digest::SHA256.digest(verifier), padding: false)
   end
@@ -176,7 +182,7 @@ describe "Log in with Speckle" do
       start_sign_in
       finish_sign_in
       sign_up(username: "ada_l")
-      delete "/session/ada_l.json"
+      open_new_browser
 
       start_sign_in
       finish_sign_in
@@ -236,7 +242,7 @@ describe "Log in with Speckle" do
       it "keeps signing in to that account after both emails change" do
         start_sign_in
         finish_sign_in
-        delete "/session/#{existing.username}.json"
+        open_new_browser
 
         stub_active_user(with_active_user(email: "ada.lovelace@example-engineering.com"))
         existing.primary_email.update!(email: "ada@forum-only.example.com")
@@ -285,7 +291,7 @@ describe "Log in with Speckle" do
           get "#{confirmation}.json"
           expect(response.parsed_body["provider_name"]).to eq("speckle")
           post "#{confirmation}.json"
-          delete "/session/#{existing.username}.json"
+          open_new_browser
 
           start_sign_in
           finish_sign_in
@@ -317,26 +323,64 @@ describe "Log in with Speckle" do
   end
 
   context "when someone connects Speckle from their own preferences" do
-    fab!(:member) { Fabricate(:user, email: "ada.personal@example.com") }
+    fab!(:member) do
+      Fabricate(:user, email: "ada.personal@example.com", password: "a-long-forum-password")
+    end
 
     before do
       stub_token_exchange
-      stub_active_user(verified_user)
       stub_avatar_download
     end
 
-    it "links their Speckle account even though the emails differ, and signs them in with it after" do
-      sign_in(member)
+    def connect_speckle(as:, speckle_user:)
+      stub_active_user(speckle_user)
+      sign_in(as)
       post "/auth/speckle?reconnect=true"
       finish_sign_in
-      confirmation = URI.parse(response.redirect_url).path
-      post "#{confirmation}.json"
-      delete "/session/#{member.username}.json"
+      post "#{URI.parse(response.redirect_url).path}.json"
+      open_new_browser
+    end
 
+    def sign_in_with_speckle_as(speckle_user)
+      stub_active_user(speckle_user)
       start_sign_in
       finish_sign_in
+    end
+
+    it "links their Speckle account even though the emails differ, and signs them in with it after" do
+      connect_speckle(as: member, speckle_user: verified_user)
+
+      sign_in_with_speckle_as(verified_user)
 
       expect(session[:current_user_id]).to eq(member.id)
+    end
+
+    it "stops signing them in once they disconnect it" do
+      connect_speckle(as: member, speckle_user: verified_user)
+      sign_in(member)
+      post "/u/#{member.username}/preferences/revoke-account.json",
+           params: {
+             provider_name: "speckle",
+           }
+      expect(response.status).to eq(200)
+      open_new_browser
+
+      sign_in_with_speckle_as(verified_user)
+
+      expect(session[:current_user_id]).to be_nil
+    end
+
+    it "replaces the link when they connect a different Speckle account" do
+      other_speckle = with_active_user(id: "7b7b7b7b7b", email: "ada@other-workspace.com")
+      connect_speckle(as: member, speckle_user: verified_user)
+      connect_speckle(as: member, speckle_user: other_speckle)
+
+      sign_in_with_speckle_as(other_speckle)
+      expect(session[:current_user_id]).to eq(member.id)
+      open_new_browser
+
+      sign_in_with_speckle_as(verified_user)
+      expect(session[:current_user_id]).to be_nil
     end
   end
 
