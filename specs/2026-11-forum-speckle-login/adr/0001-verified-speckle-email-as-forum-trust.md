@@ -31,6 +31,14 @@ users to at least TL1.
 
 - Most users join and link without friction.
 - A forged or loosely verified Speckle email can take over at worst a
-  regular forum account, never a staff one.
+  regular forum account at the time it links, never one that is already staff.
+- **Accepted (2026-11-10):** a link made by email match survives the account
+  being made staff later; the existing link wins with no staff check. We
+  accept this instead of requiring 2FA for staff or tracking how each link
+  was made.
+- **Accepted (2026-11-10):** a verified primary email that matches a forum
+  account that was never activated links it, activates it, and signs the
+  person in (Discourse core resets its password). A never-activated account
+  has no history to take over.
 - The forum's account security now partly depends on FEA-777 being fixed.
 - If spam rises, tighten the TL1 rule (one method).
