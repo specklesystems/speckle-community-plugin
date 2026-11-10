@@ -52,9 +52,12 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
 
   # A verified Speckle email earns at least TL1, but a moderator's decision wins:
   # TrustLevelGranter only raises, yet ignores locks and silencing (spec
-  # requirement 7, ADR-0001).
+  # requirement 7, ADR-0001). Staged users aren't registered yet; Discourse
+  # drops them after this hook runs, and sign-up grants the level instead.
   def raise_to_basic_user(user)
-    return if user.manual_locked_trust_level.present? || user.silenced? || user.suspended?
+    if user.manual_locked_trust_level.present? || user.silenced? || user.suspended? || user.staged?
+      return
+    end
 
     TrustLevelGranter.grant(TrustLevel[1], user)
   end

@@ -453,6 +453,24 @@ describe "Log in with Speckle" do
       expect(member.reload.trust_level).to eq(TrustLevel[0])
     end
 
+    it "raises someone who connects a verified Speckle account from their preferences" do
+      member.primary_email.update!(email: "ada.personal@example.com")
+      sign_in(member)
+      post "/auth/speckle?reconnect=true"
+      finish_sign_in
+      post "#{URI.parse(response.redirect_url).path}.json"
+
+      expect(member.reload.trust_level).to eq(TrustLevel[1])
+    end
+
+    it "leaves a staged user for sign-up to handle" do
+      member.update!(staged: true)
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[0])
+    end
+
     it "doesn't lock the level it grants, so normal promotion carries on" do
       sign_in_with_speckle
 
