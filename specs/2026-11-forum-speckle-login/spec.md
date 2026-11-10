@@ -48,7 +48,8 @@ unchanged.
 ### Plugin (`speckle-community-auth-plugin`)
 
 3. An OmniAuth strategy plus an `Auth::ManagedAuthenticator`, against
-   app.speckle.systems only. The server URL isn't configurable by users.
+   app.speckle.systems only. Neither the server URL nor the app id
+   (`spklforum`, the server's fixed default app) is configurable by users.
 4. **PKCE only.**
    - The challenge is S256, the token exchange is `POST /oauth/token`, and
      there's never a fallback to the legacy `/auth/token`.

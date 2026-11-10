@@ -3,9 +3,11 @@ speckle_community_auth:
     default: false
     validator: "AuthProviderCredentialsValidator"
     area: "authenticators"
+  # The server's fixed default-app id (ENG-11653), hidden so it can't be
+  # repointed at an app that shows a consent screen or a different redirect.
   speckle_login_app_id:
-    default: ""
-    area: "authenticators"
+    default: "spklforum"
+    hidden: true
   # Hidden so no admin can repoint sign-in at another Speckle server (spec
   # requirement 3).
   speckle_login_server_url:

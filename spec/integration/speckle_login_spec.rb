@@ -117,6 +117,14 @@ describe "Log in with Speckle" do
     expect(SvgSprite.bundle).to include('id="speckle-logo"')
   end
 
+  it "signs in through the server's spklforum app with no app id configured" do
+    SiteSetting.remove_override!(:speckle_login_app_id)
+
+    start_sign_in
+
+    expect(URI(response.location).path).to start_with("/authn/verify/spklforum/")
+  end
+
   it "sends the browser to the Speckle web app when it's served from another host" do
     SiteSetting.speckle_login_frontend_url = "http://localhost:8081/"
 
