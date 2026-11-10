@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe "Log in with Speckle" do
-  let(:app_id) { "fa11c0ffee" }
+  let(:app_id) { "spklforum" }
   let(:server) { "https://app.speckle.systems" }
   let(:access_code) { "speckle_access_code_9z8y7x" }
   let(:token_response) { fixture("token.json") }
@@ -86,7 +86,6 @@ describe "Log in with Speckle" do
   end
 
   before do
-    SiteSetting.speckle_login_app_id = app_id
     SiteSetting.speckle_login_enabled = true
     Jobs.run_immediately!
   end
@@ -102,7 +101,7 @@ describe "Log in with Speckle" do
     end
   end
 
-  it "can't be switched on without the Speckle app id" do
+  it "can't be switched on once the app id has been blanked from the console" do
     SiteSetting.speckle_login_enabled = false
     SiteSetting.speckle_login_app_id = ""
 
@@ -117,12 +116,13 @@ describe "Log in with Speckle" do
     expect(SvgSprite.bundle).to include('id="speckle-logo"')
   end
 
-  it "signs in through the server's spklforum app with no app id configured" do
-    SiteSetting.remove_override!(:speckle_login_app_id)
+  it "doesn't let an admin repoint sign-in at another app" do
+    sign_in(Fabricate(:admin))
 
-    start_sign_in
+    put "/admin/site_settings/speckle_login_app_id.json", params: { speckle_login_app_id: "fa11c0ffee" }
 
-    expect(URI(response.location).path).to start_with("/authn/verify/spklforum/")
+    expect(response.status).not_to eq(200)
+    expect(SiteSetting.speckle_login_app_id).to eq("spklforum")
   end
 
   it "sends the browser to the Speckle web app when it's served from another host" do

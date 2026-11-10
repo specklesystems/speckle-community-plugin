@@ -9,10 +9,9 @@ Behaviour and decisions are in [`specs/2026-11-forum-speckle-login/`](specs/2026
 
 ## Install
 
-Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is private, so the clone needs a read-only deploy key. In admin, under **Settings → Authenticators**:
+Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is private, so the clone needs a read-only deploy key. Then, in admin under **Settings → Authenticators**, tick **speckle login enabled**.
 
-1. Set **speckle login app id** to the forum's app id on app.speckle.systems.
-2. Tick **speckle login enabled**.
+The plugin signs in through the `spklforum` app, which app.speckle.systems registers only once its community forum app flag is on (ENG-11655), so enable the plugin after that.
 
 ## Develop
 
