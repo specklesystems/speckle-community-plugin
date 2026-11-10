@@ -119,7 +119,10 @@ describe "Log in with Speckle" do
   it "doesn't let an admin repoint sign-in at another app" do
     sign_in(Fabricate(:admin))
 
-    put "/admin/site_settings/speckle_login_app_id.json", params: { speckle_login_app_id: "fa11c0ffee" }
+    put "/admin/site_settings/speckle_login_app_id.json",
+        params: {
+          speckle_login_app_id: "fa11c0ffee",
+        }
 
     expect(response.status).not_to eq(200)
     expect(SiteSetting.speckle_login_app_id).to eq("spklforum")
