@@ -1,6 +1,6 @@
 # ADR-0001: Trust Speckle's verified email for linking and TL1, except for staff
 
-- **Status**: accepted
+- **Status**: accepted; amended by [ADR-0003](0003-trust-enterprise-licensed-servers.md) (Enterprise-licensed servers are trusted too)
 - **Date**: 2026-11-10
 - **Repos affected**: speckle-community-auth-plugin
 
