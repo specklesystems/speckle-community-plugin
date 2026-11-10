@@ -233,12 +233,13 @@ describe "Log in with Speckle" do
         expect(session[:current_user_id]).to eq(existing.id)
       end
 
-      it "keeps signing in to that account after the Speckle email changes" do
+      it "keeps signing in to that account after both emails change" do
         start_sign_in
         finish_sign_in
         delete "/session/#{existing.username}.json"
 
         stub_active_user(with_active_user(email: "ada.lovelace@example-engineering.com"))
+        existing.primary_email.update!(email: "ada@forum-only.example.com")
         start_sign_in
         finish_sign_in
 
@@ -266,11 +267,13 @@ describe "Log in with Speckle" do
           stub_avatar_download
         end
 
-        it "doesn't sign in to it from a verified Speckle email" do
+        it "doesn't sign in to it from a verified Speckle email, or let a second account take the email" do
           start_sign_in
           finish_sign_in
-
           expect(session[:current_user_id]).to be_nil
+
+          sign_up(username: "ada_duplicate")
+          expect(User.find_by(username: "ada_duplicate")).to be_nil
         end
 
         it "links Speckle once its owner connects it from their preferences" do
@@ -293,11 +296,12 @@ describe "Log in with Speckle" do
 
     context "with an unverified Speckle email" do
       before do
+        SiteSetting.hide_email_address_taken = true
         stub_token_exchange
         stub_active_user(with_active_user(verified: false))
       end
 
-      it "doesn't sign in, and answers sign-up exactly as for a free address while telling the owner" do
+      it "doesn't sign in, reports sign-up as a success without creating the account, and emails the owner" do
         start_sign_in
         finish_sign_in
         expect(session[:current_user_id]).to be_nil
@@ -309,6 +313,30 @@ describe "Log in with Speckle" do
         expect(response.parsed_body["success"]).to eq(true)
         expect(User.find_by(username: "ada_duplicate")).to be_nil
       end
+    end
+  end
+
+  context "when someone connects Speckle from their own preferences" do
+    fab!(:member) { Fabricate(:user, email: "ada.personal@example.com") }
+
+    before do
+      stub_token_exchange
+      stub_active_user(verified_user)
+      stub_avatar_download
+    end
+
+    it "links their Speckle account even though the emails differ, and signs them in with it after" do
+      sign_in(member)
+      post "/auth/speckle?reconnect=true"
+      finish_sign_in
+      confirmation = URI.parse(response.redirect_url).path
+      post "#{confirmation}.json"
+      delete "/session/#{member.username}.json"
+
+      start_sign_in
+      finish_sign_in
+
+      expect(session[:current_user_id]).to eq(member.id)
     end
   end
 
