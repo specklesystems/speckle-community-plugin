@@ -1,27 +1,22 @@
-// Mirrors frontend-3's sign-in provider buttons (ThirdPartyLoginBlock.vue: UButton
-// outline / neutral / lg, logo greyscale until hover). The --sp-* tokens come from
-// speckle-community-theme; Discourse's own colours are the fallback without it.
+// Solid primary, like frontend-3's primary UButton, so Speckle reads as the main
+// call to action among the sign-in options. The --sp-* tokens come from
+// speckle-community-theme; Discourse's own primary-button colours are the fallback.
 .btn-social.speckle {
   gap: 0.5em;
-  background: var(--sp-bg, var(--secondary));
-  color: var(--sp-text, var(--primary));
-  border: 1px solid var(--sp-border-accented, var(--primary-low-mid));
+  background: var(--sp-primary, var(--tertiary));
+  color: var(--sp-text-inverted, var(--secondary));
+  border: 1px solid transparent;
   border-radius: 6px;
   font-weight: 500;
 
   .d-icon {
-    filter: grayscale(1);
-    transition: filter 0.15s;
+    color: inherit;
   }
 
   &:hover,
   &:focus-visible {
-    background: var(--sp-bg-elevated, var(--primary-very-low));
-    color: var(--sp-text-highlighted, var(--primary));
-
-    .d-icon {
-      filter: none;
-    }
+    background: var(--sp-primary-hover, var(--tertiary-hover));
+    color: var(--sp-text-inverted, var(--secondary));
   }
 
   &:focus-visible {
