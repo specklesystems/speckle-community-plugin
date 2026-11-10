@@ -384,6 +384,100 @@ describe "Log in with Speckle" do
     end
   end
 
+  describe "Basic User on every Speckle sign-in" do
+    fab!(:member) do
+      Fabricate(:user, email: "ada@example-engineering.com", trust_level: TrustLevel[0])
+    end
+
+    before do
+      stub_token_exchange
+      stub_active_user(verified_user)
+      stub_avatar_download
+    end
+
+    def sign_in_with_speckle
+      start_sign_in
+      finish_sign_in
+    end
+
+    it "raises a New User to Basic User when they sign in with a verified Speckle email" do
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[1])
+    end
+
+    it "raises someone who joined unverified once they sign in again after verifying on Speckle" do
+      member.destroy!
+      stub_active_user(with_active_user(verified: false))
+      sign_in_with_speckle
+      sign_up(username: "ada_later")
+      joined = User.find_by(username: "ada_later")
+      expect(joined.trust_level).to eq(TrustLevel[0])
+
+      open_new_browser
+      stub_active_user(verified_user)
+      sign_in_with_speckle
+
+      expect(joined.reload.trust_level).to eq(TrustLevel[1])
+    end
+
+    it "never lowers someone above Basic User" do
+      member.change_trust_level!(TrustLevel[3])
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[3])
+    end
+
+    it "leaves a trust level a moderator has locked" do
+      member.update!(manual_locked_trust_level: TrustLevel[0])
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[0])
+    end
+
+    it "leaves a silenced user where they are" do
+      member.update!(silenced_till: 1.week.from_now)
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[0])
+    end
+
+    it "leaves a suspended user where they are" do
+      member.update!(suspended_till: 1.week.from_now, suspended_at: Time.zone.now)
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[0])
+    end
+
+    it "raises someone who connects a verified Speckle account from their preferences" do
+      member.primary_email.update!(email: "ada.personal@example.com")
+      sign_in(member)
+      post "/auth/speckle?reconnect=true"
+      finish_sign_in
+      post "#{URI.parse(response.redirect_url).path}.json"
+
+      expect(member.reload.trust_level).to eq(TrustLevel[1])
+    end
+
+    it "leaves a staged user for sign-up to handle" do
+      member.update!(staged: true)
+
+      sign_in_with_speckle
+
+      expect(member.reload.trust_level).to eq(TrustLevel[0])
+    end
+
+    it "doesn't lock the level it grants, so normal promotion carries on" do
+      sign_in_with_speckle
+
+      expect(member.reload.manual_locked_trust_level).to be_nil
+    end
+  end
+
   context "with a forged or replayed callback" do
     before do
       stub_token_exchange
