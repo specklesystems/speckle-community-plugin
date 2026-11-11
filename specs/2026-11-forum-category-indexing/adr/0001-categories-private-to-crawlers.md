@@ -26,7 +26,29 @@ engines this is layered with `noindex`, a `robots.txt` `Disallow` and sitemap
 exclusion. For AI crawlers it's layered with a per-agent `robots.txt`
 `Disallow`. AI crawlers get their own page-cache entries.
 
+### How: filter crawler requests at each surface (2026-11-11)
+
+Discourse has no single hook that hides a *public* category from crawlers: every
+visibility check reduces to the category's read-restricted flag plus an
+allow-list that can only grant access. The categories stay public. The plugin
+turns crawler requests away from a hidden topic's own routes and leaves hidden
+categories out of lists, feeds, user activity, search and the sitemap through
+Discourse's filter hooks. It decides "crawler" exactly as the anonymous page
+cache does, so a cached response can't cross between crawlers and people.
+
+**Considered and rejected:** making the categories genuinely read-restricted
+and re-granting anonymous non-crawler visitors with one override. It's one
+hook point, but people would see lock icons, lose rich link previews of
+archived topics (members too), and lose feed-reader and unfurl access. Admins
+editing permissions could undo it, and disabling the plugin would hide the
+categories from anonymous visitors. "Let the code do the hard work so humans
+don't have to."
+
 ## Consequences
+
+- **Surfaces are enumerated, not automatic.** A new Discourse surface could
+  slip through until a use-case test covers it. `noindex` and `robots.txt`
+  still apply there.
 
 - **Accepted:** for pages search engines have already indexed, `robots.txt`
   can stop a re-crawl seeing `noindex` or the private response. Those URLs
