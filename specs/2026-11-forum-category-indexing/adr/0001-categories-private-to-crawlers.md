@@ -1,0 +1,44 @@
+# ADR-0001: Keep excluded categories out by treating them as private to the crawlers concerned
+
+- **Status**: accepted
+- **Date**: 2026-11-11
+- **Repos affected**: speckle-community-plugin
+
+## Context
+
+Archived categories should stay readable and searchable on the forum but
+disappear from external search engines and AI. Discourse lets a plugin send
+`noindex` per topic and per category list, and add `robots.txt` rules.
+Neither reaches every surface on its own:
+
+- Most AI crawlers ignore `noindex`.
+- Topic URLs carry no category, so `robots.txt` can't single out their
+  topics.
+- Titles and excerpts also appear on lists, feeds and search results outside
+  the category.
+
+## Decision
+
+To a crawler it applies to, an excluded category behaves as if it were
+private. Discourse already keeps private categories off every surface, so one
+rule covers them all and nothing depends on a list of routes. For search
+engines this is layered with `noindex`, a `robots.txt` `Disallow` and sitemap
+exclusion. For AI crawlers it's layered with a per-agent `robots.txt`
+`Disallow`. AI crawlers get their own page-cache entries.
+
+## Consequences
+
+- **Accepted:** for pages search engines have already indexed, `robots.txt`
+  can stop a re-crawl seeing `noindex` or the private response. Those URLs
+  can linger as "indexed, though blocked by robots.txt", without a snippet.
+  New pages are unaffected.
+- **Google AI Overviews and Gemini, and Bing Copilot,** answer from their
+  search indexes. Only hiding from search engines removes content from them;
+  hiding from AI crawlers alone doesn't.
+- **Spoofed user agents** aren't stopped. A scraper that claims to be a
+  browser still sees everything.
+- **Recrawl:** content leaves external indexes as crawlers return, not
+  immediately.
+- **Resolution cost:** checking a category's ancestors runs on hot paths, so
+  per-category flags are loaded once per request or cached, not queried per
+  topic.
