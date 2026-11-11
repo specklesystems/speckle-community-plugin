@@ -17,3 +17,8 @@ speckle_community:
   speckle_login_frontend_url:
     default: ""
     hidden: true
+  speckle_indexing_enabled:
+    default: false
+  speckle_indexing_hidden_from_search_categories:
+    type: category_list
+    default: ""

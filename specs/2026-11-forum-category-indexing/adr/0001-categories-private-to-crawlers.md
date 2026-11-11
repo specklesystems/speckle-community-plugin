@@ -46,6 +46,11 @@ don't have to."
 
 ## Consequences
 
+- **Every crawler Discourse detects is turned away (Q15), not just search
+  engines.** Discourse counts link previewers (Slack, Discord, Teams), feed
+  readers and scripts as crawlers. So shared links to hidden topics get no
+  preview, and feeds leave hidden content out. That's accepted for simplicity:
+  it matches the page cache's own crawler split exactly.
 - **Surfaces are enumerated, not automatic.** A new Discourse surface could
   slip through until a use-case test covers it. `noindex` and `robots.txt`
   still apply there.

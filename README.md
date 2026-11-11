@@ -9,6 +9,14 @@ Speckle's own Discourse plugin for [speckle.community](https://speckle.community
 
 Behaviour and decisions are in [`specs/2026-11-forum-speckle-login/`](specs/2026-11-forum-speckle-login/spec.md).
 
+**Keeping categories out of search engines**
+
+- Categories listed in **speckle indexing hidden from search categories** (and their subcategories) get `noindex`, `robots.txt` disallows and no sitemap entries.
+- Crawlers can't read them: their topics return 404, and lists, feeds, search and user pages leave them out. People on the forum see everything as before.
+- Switch on with **speckle indexing enabled**.
+
+Behaviour and decisions are in [`specs/2026-11-forum-category-indexing/`](specs/2026-11-forum-category-indexing/spec.md).
+
 ## Install
 
 Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is private, so the clone needs a read-only deploy key. Then, in admin under **Settings → Authenticators**, tick **speckle login enabled**.

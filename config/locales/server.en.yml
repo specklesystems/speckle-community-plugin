@@ -4,3 +4,5 @@ en:
     speckle_login_app_id: "The id of the forum’s app on app.speckle.systems."
     speckle_login_server_url: "Speckle server the forum signs users in with."
     speckle_login_frontend_url: "Speckle web app URL for the sign-in page, when it differs from the server URL."
+    speckle_indexing_enabled: "Keep chosen categories out of search engines and crawlers. People on the forum still see everything."
+    speckle_indexing_hidden_from_search_categories: "Categories (and their subcategories) hidden from search engines and every other crawler: noindex, robots.txt, sitemap, and not served to crawler requests."
