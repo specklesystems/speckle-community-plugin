@@ -13,7 +13,7 @@ Behaviour and decisions are in [`specs/2026-11-forum-speckle-login/`](specs/2026
 
 - Categories listed in **speckle indexing hidden from search categories** (and their subcategories) get `noindex`, `robots.txt` disallows and no sitemap entries.
 - Crawlers can't read them: their topics return 404, and lists, feeds, search and user pages leave them out. People on the forum see everything as before.
-- Switch on with **speckle indexing enabled**.
+- Switch on with **speckle indexing enabled**. Before switching it on in production, check whether Cloudflare caches the forum's HTML; if it does, it must vary on user agent or bypass the cache for crawlers.
 
 Behaviour and decisions are in [`specs/2026-11-forum-category-indexing/`](specs/2026-11-forum-category-indexing/spec.md).
 

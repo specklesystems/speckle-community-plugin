@@ -22,7 +22,8 @@ auth_provider authenticator: Auth::SpeckleAuthenticator.new, icon: "speckle-logo
 
 after_initialize do
   reloadable_patch do
-    LatestPostsQuery.prepend(SpeckleIndexing::LatestPostsQueryExtension)
+    Post.singleton_class.prepend(SpeckleIndexing::PublicPostsExtension)
+    Guardian.prepend(SpeckleIndexing::GuardianExtension)
     Search.prepend(SpeckleIndexing::SearchExtension)
     Topic.singleton_class.prepend(SpeckleIndexing::TopicSecuredExtension)
     CategoryList.prepend(SpeckleIndexing::CategoryListExtension)

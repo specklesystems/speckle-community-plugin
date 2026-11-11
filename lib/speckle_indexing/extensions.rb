@@ -2,12 +2,26 @@
 
 module ::SpeckleIndexing
   # These surfaces build their queries without a plugin hook.
-  module LatestPostsQueryExtension
+  # Post.public_posts is the base of the site and user post feeds.
+  module PublicPostsExtension
     def public_posts(...)
       posts = super
       return posts if !SpeckleIndexing.crawler_request?
 
       posts.where.not(topics: { category_id: SpeckleIndexing.hidden_category_ids })
+    end
+  end
+
+  # Group posts filter through this rather than Topic.secured.
+  module GuardianExtension
+    def filter_allowed_categories(records, category_id_column: "topics.category_id")
+      allowed = super
+      return allowed if !SpeckleIndexing.crawler_request?
+
+      allowed.where(
+        "#{category_id_column} IS NULL OR #{category_id_column} NOT IN (?)",
+        SpeckleIndexing.hidden_category_ids,
+      )
     end
   end
 
