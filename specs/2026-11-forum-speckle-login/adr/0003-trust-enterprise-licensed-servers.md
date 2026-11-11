@@ -2,7 +2,7 @@
 
 - **Status**: accepted. The licence-proof mechanism is open in [FEA-783](https://linear.app/speckle/issue/FEA-783/let-enterprise-licensed-speckle-servers-sign-people-in-to-the).
 - **Date**: 2026-11-10
-- **Repos affected**: speckle-community-auth-plugin, speckle-server-internal, speckle-next
+- **Repos affected**: speckle-community-plugin, speckle-server-internal, speckle-next
 - **Amends**: [ADR-0001](0001-verified-speckle-email-as-forum-trust.md) (single trusted server)
 
 ## Context

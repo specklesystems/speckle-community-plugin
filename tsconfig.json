@@ -8,12 +8,12 @@
   ],
   "compilerOptions": {
     "paths": {
-      "discourse/plugins/speckle-community-auth-plugin/*": [
+      "discourse/plugins/speckle-community-plugin/*": [
         "./assets/javascripts/*",
         "./assets/javascripts/*.gjs",
         "./assets/javascripts/*.gts"
       ],
-      "discourse/plugins/speckle-community-auth-plugin/admin/*": [
+      "discourse/plugins/speckle-community-plugin/admin/*": [
         "./admin/assets/javascripts/admin/*",
         "./admin/assets/javascripts/admin/*.gjs",
         "./admin/assets/javascripts/admin/*.gts"

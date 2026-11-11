@@ -2,7 +2,7 @@
 
 - **Status**: accepted
 - **Date**: 2026-11-10
-- **Repos affected**: speckle-community-auth-plugin, speckle-server-internal
+- **Repos affected**: speckle-community-plugin, speckle-server-internal
 
 ## Context
 

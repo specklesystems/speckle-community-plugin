@@ -3,7 +3,7 @@
 
 [vars]
 image = "discourse/discourse_test:release"
-plugin = "speckle-community-auth-plugin"
+plugin = "speckle-community-plugin"
 mount = "-v {{config_root}}:/var/www/discourse/plugins/{{vars.plugin}}"
 
 [tasks.test]

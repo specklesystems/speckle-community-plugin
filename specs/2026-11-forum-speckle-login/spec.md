@@ -1,7 +1,7 @@
 # Forum: Log in with Speckle
 
 - **Linear project**: [P-ENG-500](https://linear.app/speckle/project/forum-log-in-with-speckle-f5c371d635ae)
-- **Stacks / repos touched**: server (`speckle-server-internal`: the forum as a default app behind a config flag), [`specklesystems/speckle-community-auth-plugin`](https://github.com/specklesystems/speckle-community-auth-plugin) (new, private; follows atlas conventions, not in the atlas manifest), forum ops (the speckle.community droplet's `app.yml`).
+- **Stacks / repos touched**: server (`speckle-server-internal`: the forum as a default app behind a config flag), [`specklesystems/speckle-community-plugin`](https://github.com/specklesystems/speckle-community-plugin) (new, private; follows atlas conventions, not in the atlas manifest), forum ops (the speckle.community droplet's `app.yml`).
 - **Related**: [FEA-777](https://linear.app/speckle/issue/FEA-777/speckles-sign-in-and-verified-email-checks-are-weaker-than-apps-assume) covers the server-side auth gaps found while designing this. This feature works around them and doesn't wait on them.
 - **Status**: in progress. Plugin requirements 3–9 are implemented (ENG-11654, ENG-11656, ENG-11657). Server requirements 1–2 are in review in speckle-server-internal#3675 (ENG-11653). Rollout hasn't started (ENG-11655, ENG-11658).
 
@@ -45,7 +45,7 @@ unchanged.
    default and on for app.speckle.systems only, so self-hosted servers don't
    get a trusted app pointing at our forum.
 
-### Plugin (`speckle-community-auth-plugin`)
+### Plugin (`speckle-community-plugin`)
 
 3. An OmniAuth strategy plus an `Auth::ManagedAuthenticator`, against
    app.speckle.systems only. Neither the server URL nor the app id

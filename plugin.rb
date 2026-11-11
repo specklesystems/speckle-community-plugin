@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
-# name: speckle-community-auth-plugin
-# about: Log in to the Speckle community forum with a Speckle account
+# name: speckle-community-plugin
+# about: Speckle's own features for the Speckle community forum
 # version: 0.1.0
 # authors: Speckle
-# url: https://github.com/specklesystems/speckle-community-auth-plugin
-
-enabled_site_setting :speckle_login_enabled
+# url: https://github.com/specklesystems/speckle-community-plugin
 
 register_asset "stylesheets/speckle-login.scss"
 

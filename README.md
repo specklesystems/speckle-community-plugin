@@ -1,6 +1,8 @@
-# Speckle community auth plugin
+# Speckle community plugin
 
-A Discourse plugin that adds **Log in with Speckle** to [speckle.community](https://speckle.community).
+Speckle's own Discourse plugin for [speckle.community](https://speckle.community). Each feature has its own switch in admin.
+
+**Log in with Speckle**
 
 - A verified Speckle email starts the forum account at Basic User (TL1).
 - Unverified Speckle users can still join. They start at New User and confirm their email through the forum's normal activation email.
