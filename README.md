@@ -13,6 +13,8 @@ Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is priv
 
 The plugin signs in through the `spklforum` app, which app.speckle.systems registers only once its community forum app flag is on (ENG-11655), so enable the plugin after that.
 
+<img width="305" height="246" alt="Screenshot 2026-11-11 at 08 34 20" src="https://github.com/user-attachments/assets/dbaa1414-e4cb-4901-b09e-e1c3ebde2970" />
+
 ## Develop
 
 Needs Docker and [mise](https://mise.jdx.dev).
