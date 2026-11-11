@@ -90,7 +90,7 @@ describe "Log in with Speckle" do
     Jobs.run_immediately!
   end
 
-  context "when the plugin is switched off" do
+  context "when Speckle login is switched off" do
     before { SiteSetting.speckle_login_enabled = false }
 
     it "shows no Speckle button and doesn't start a sign-in" do
