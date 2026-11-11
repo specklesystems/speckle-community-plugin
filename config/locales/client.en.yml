@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          speckle_community_auth: "Speckle login"
+          speckle_community: "Speckle"
   js:
     login:
       speckle:

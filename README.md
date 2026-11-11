@@ -1,6 +1,8 @@
-# Speckle community auth plugin
+# Speckle community plugin
 
-A Discourse plugin that adds **Log in with Speckle** to [speckle.community](https://speckle.community).
+Speckle's own Discourse plugin for [speckle.community](https://speckle.community). Each feature has its own switch in admin.
+
+**Log in with Speckle**
 
 - A verified Speckle email starts the forum account at Basic User (TL1).
 - Unverified Speckle users can still join. They start at New User and confirm their email through the forum's normal activation email.
@@ -11,7 +13,7 @@ Behaviour and decisions are in [`specs/2026-11-forum-speckle-login/`](specs/2026
 
 Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is private, so the clone needs a read-only deploy key. Then, in admin under **Settings → Authenticators**, tick **speckle login enabled**.
 
-The plugin signs in through the `spklforum` app, which app.speckle.systems registers only once its community forum app flag is on (ENG-11655), so enable the plugin after that.
+The plugin signs in through the `spklforum` app, which app.speckle.systems registers only once its community forum app flag is on (ENG-11655), so switch on Log in with Speckle after that.
 
 <img width="305" height="246" alt="Screenshot 2026-11-11 at 08 34 20" src="https://github.com/user-attachments/assets/dbaa1414-e4cb-4901-b09e-e1c3ebde2970" />
 

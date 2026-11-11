@@ -1,13 +1,15 @@
-# speckle-community-auth-plugin
+# speckle-community-plugin
 
-Discourse plugin that adds "Log in with Speckle" to the community forum
-(speckle.community). It's an onboarding shortcut, not SSO. The plugin follows
-the Speckle atlas conventions, but it isn't in the atlas manifest, so no shared
-config gets synced here; the rules that apply are linked below.
+Speckle's own Discourse plugin for the community forum (speckle.community). It
+holds separate features, each with its own on/off setting and its own spec
+folder under `specs/`; there is no plugin-wide switch. The first is "Log in with
+Speckle", an onboarding shortcut, not SSO. The plugin follows the Speckle atlas
+conventions, but it isn't in the atlas manifest, so no shared config gets synced
+here; the rules that apply are linked below.
 
 ## Read first
 
-- **Spec and ADRs**: `specs/2026-11-forum-speckle-login/`. Behaviour, numbered
+- **Log in with Speckle**: `specs/2026-11-forum-speckle-login/`. Behaviour, numbered
   requirements, rollout, and the decisions every change has to respect:
   - [ADR-0001](specs/2026-11-forum-speckle-login/adr/0001-verified-speckle-email-as-forum-trust.md): Speckle's `verified` flag governs linking and TL1, and staff are never auto-linked
   - [ADR-0002](specs/2026-11-forum-speckle-login/adr/0002-pkce-only-session-bound-verifier.md): PKCE only, with the session-bound verifier as the anti-forgery check
@@ -21,7 +23,7 @@ Discourse plugins only run inside Discourse core. `mise run test` and
 `mise run lint` both run in Discourse's own test image
 (`discourse/discourse_test:release`), so no local Ruby, Postgres or Redis is
 needed, only Docker. The plugin is mounted at
-`plugins/speckle-community-auth-plugin`, and that directory name has to match
+`plugins/speckle-community-plugin`, and that directory name has to match
 the plugin's `# name:` in `plugin.rb`.
 
 To point a dev forum at a local Speckle server, set the hidden settings
