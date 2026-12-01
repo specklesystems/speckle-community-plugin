@@ -7,8 +7,6 @@ Speckle's own Discourse plugin for [speckle.community](https://speckle.community
 - A verified Speckle email starts the forum account at Basic User (TL1).
 - Unverified Speckle users can still join. They start at New User and confirm their email through the forum's normal activation email.
 
-Behaviour and decisions are in [`specs/2026-11-forum-speckle-login/`](specs/2026-11-forum-speckle-login/spec.md).
-
 **Keeping categories out of search engines**
 
 - Categories listed in **speckle indexing hidden from search categories** (and their subcategories) get `noindex`, `robots.txt` disallows and no sitemap entries.
@@ -19,7 +17,18 @@ Behaviour and decisions are in [`specs/2026-11-forum-category-indexing/`](specs/
 
 ## Install
 
-Add the repo to the forum's `app.yml` plugin hooks and rebuild. The repo is private, so the clone needs a read-only deploy key. Then, in admin under **Settings → Authenticators**, tick **speckle login enabled**.
+Add the clone line to the plugin hooks in the forum's `app.yml` and rebuild:
+
+```yaml
+hooks:
+  after_code:
+    - exec:
+        cd: $home/plugins
+        cmd:
+          - git clone https://github.com/specklesystems/speckle-community-plugin.git
+```
+
+Then, in admin under **Settings → Authenticators**, tick **speckle login enabled**.
 
 The plugin signs in through the `spklforum` app, which app.speckle.systems registers only once its community forum app flag is on (ENG-11655), so switch on Log in with Speckle after that.
 
@@ -33,3 +42,7 @@ Needs Docker and [mise](https://mise.jdx.dev).
 mise run test   # specs, in discourse/discourse_test:release
 mise run lint   # rubocop, syntax_tree, locale lint
 ```
+
+## Licence
+
+[Apache-2.0](LICENSE).
