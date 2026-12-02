@@ -1,33 +1,24 @@
 # ADR-0002: PKCE only, with a session-bound verifier as the anti-forgery check
 
-- **Status**: accepted
-- **Date**: 2026-11-10
+- **Status**: accepted. The canonical text lives in the Speckle atlas; this file is the in-repo pointer.
+- **Canonical ADR**:
+  [`atlas/specs/2026-11-forum-speckle-login/adr/0002-pkce-only-session-bound-verifier.md`](../../../../atlas/specs/2026-11-forum-speckle-login/adr/0002-pkce-only-session-bound-verifier.md)
+- **Spec**:
+  [`atlas/specs/2026-11-forum-speckle-login/spec.md`](../../../../atlas/specs/2026-11-forum-speckle-login/spec.md)
 - **Repos affected**: speckle-community-plugin, speckle-server-internal
 
-## Context
+## Decision (summary; the atlas ADR is authoritative)
 
-Speckle's app auth isn't standard OAuth2:
+Sign-in runs through the plugin's own OmniAuth strategy, which exchanges the
+access code at `/oauth/token` with a PKCE verifier (S256) and has no fallback
+to the legacy `/auth/token`. The verifier is generated per sign-in, kept in the
+Discourse session, used once and cleared after the callback. A callback with no
+matching verifier in the session is rejected.
 
-- The redirect to the app's fixed URL carries only `access_code`. There is
-  no `state` parameter, so forged callbacks can't be caught the usual way.
-- The app secret isn't checked when a code is exchanged.
-- The forum is a trusted app, so any site can start a silent sign-in for it.
+## What this binds in this module
 
-The server does tie each code to its S256 challenge and rejects legacy-flow
-exchanges of PKCE codes. Discourse's bundled oauth2-basic can't speak this
-flow.
-
-## Decision
-
-We will write a custom OmniAuth strategy that uses only `/oauth/token` with
-a PKCE verifier. The verifier is generated per sign-in, kept in the
-Discourse session, used once, and cleared after the callback. A callback
-whose code wasn't issued against this session's verifier fails the exchange
-and is rejected. There is no fallback to `/auth/token`.
-
-## Consequences
-
-- Forged callbacks fail without a `state` parameter.
-- The plugin owns a small strategy instead of configuring oauth2-basic.
-- If Speckle adds `state` or standard OAuth2 later, the strategy can adopt
-  it. Until then, this ADR is the only protection, so keep it.
+- `OmniAuth::Strategies::Speckle#request_phase` generates the verifier and
+  stores it in the session under `VERIFIER_SESSION_KEY`.
+- `#callback_phase` takes the verifier out of the session before anything else,
+  and fails with `csrf_detected` when there is none.
+- `#exchange_code` posts to `/oauth/token` only.

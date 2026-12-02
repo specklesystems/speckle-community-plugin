@@ -1,19 +1,29 @@
 # speckle-community-plugin
 
 Speckle's own Discourse plugin for the community forum (speckle.community). It
-holds separate features, each with its own on/off setting and its own spec
-folder under `specs/`; there is no plugin-wide switch. The first is "Log in with
-Speckle", an onboarding shortcut, not SSO. The plugin follows the Speckle atlas
-conventions, but it isn't in the atlas manifest, so no shared config gets synced
-here; the rules that apply are linked below.
+holds separate features, each with its own on/off setting and its own spec;
+there is no plugin-wide switch. The first is "Log in with Speckle", an
+onboarding shortcut, not SSO. The plugin follows the Speckle atlas conventions,
+but it isn't in the atlas manifest, so no shared config gets synced here; the
+rules that apply are linked below.
+
+This repo is public, so write here only what any reader may see. The login spec
+lives in the Speckle atlas, because it spans the server and the plugin; this
+repo carries pointer ADRs to it.
 
 ## Read first
 
-- **Log in with Speckle**: `specs/2026-11-forum-speckle-login/`. Behaviour, numbered
-  requirements, rollout, and the decisions every change has to respect:
+- **Log in with Speckle**: the spec is in the Speckle atlas, at
+  `atlas/specs/2026-11-forum-speckle-login/`
+  ([`spec.md`](../atlas/specs/2026-11-forum-speckle-login/spec.md) from a
+  checkout under the atlas root). Behaviour, numbered requirements, rollout,
+  and the decisions every change has to respect. The requirement numbers in the
+  login code (`lib/auth/`, `lib/omniauth/`, the login settings) refer to that
+  spec. Its ADRs have pointers here, which the ADR numbers in the login code
+  refer to:
   - [ADR-0001](specs/2026-11-forum-speckle-login/adr/0001-verified-speckle-email-as-forum-trust.md): Speckle's `verified` flag governs linking and TL1, and staff are never auto-linked
   - [ADR-0002](specs/2026-11-forum-speckle-login/adr/0002-pkce-only-session-bound-verifier.md): PKCE only, with the session-bound verifier as the anti-forgery check
-  - [ADR-0003](specs/2026-11-forum-speckle-login/adr/0003-trust-enterprise-licensed-servers.md): Enterprise-licensed servers are trusted too, once the forum verifies their licence (mechanism open in FEA-783)
+  - ADR-0003, in the atlas only until its work starts (FEA-783): Enterprise-licensed servers are trusted too, once the forum verifies their licence
 - **Category indexing**: `specs/2026-11-forum-category-indexing/` and its
   [ADR-0001](specs/2026-11-forum-category-indexing/adr/0001-categories-private-to-crawlers.md).
   Crawler requests are decided by `SpeckleIndexing::CrawlerGate`, a Rack
