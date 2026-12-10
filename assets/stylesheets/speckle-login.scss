@@ -42,7 +42,7 @@
 // --- Speckle-first login and sign-up (ENG-12112) -------------------------
 // The panel replaces the stock page until "Other ways" is chosen; the stock
 // content stays in the DOM so that choice needs no reload.
-body.speckle-first {
+body.speckle-first-page {
   .login-body,
   .signup-body {
     > :not(.speckle-first, :has(.speckle-first)) {

@@ -84,7 +84,7 @@ export default class SpeckleFirst extends Component {
 
   <template>
     {{#if this.active}}
-      {{bodyClass "speckle-first"}}
+      {{bodyClass "speckle-first-page"}}
       <div class="speckle-first">
         <h1 class="speckle-first__title">
           {{if
