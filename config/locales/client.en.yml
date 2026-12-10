@@ -10,3 +10,11 @@ en:
         name: "Speckle"
         title: "Log in with Speckle"
         message: "Logging in with Speckle…"
+    speckle_first:
+      login_title: "Log in to the Speckle Community"
+      signup_title: "Join the Speckle Community"
+      lede: "Use your Speckle account. New to the forum? You’ll just choose a username."
+      continue: "Continue with Speckle"
+      other_ways_login: "Other ways to log in"
+      other_ways_signup: "Other ways to sign up"
+      new_account: "No forum account uses %{email}. Choose a username to create one, or log in below if you’re already a member."

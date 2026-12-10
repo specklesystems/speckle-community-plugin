@@ -7,6 +7,7 @@ Speckle's own Discourse plugin for [speckle.community](https://speckle.community
 - A verified Speckle email starts the forum account at Basic User (TL1).
 - Unverified Speckle users can still join. They start at New User and confirm their email through the forum's normal activation email.
 - Admin and moderator accounts are never signed in by email. A staff member who tries with a verified Speckle email is told to log in with their password and connect Speckle from **Preferences → Account** instead.
+- Links from Speckle's docs and app can open a Speckle-first page: `/login?with=speckle` or `/signup?with=speckle`, optionally with `&origin=/t/some-topic` to land there afterwards. Plain `/login` and `/signup` are unchanged.
 
 **Keeping categories out of search engines**
 
