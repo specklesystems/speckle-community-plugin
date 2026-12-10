@@ -70,7 +70,7 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
     result.failed_reason =
       I18n.t(
         "speckle_login.staff_must_connect",
-        email: unscrambled_email(auth_token.dig(:info, :email)),
+        email: cloudflare_safe_email(auth_token.dig(:info, :email)),
         connect_url: "#{Discourse.base_path}/my/preferences/account",
         reset_url: "#{Discourse.base_path}/password-reset",
       )
@@ -82,8 +82,8 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
   # doesn't run, so the member never learns which email we mean. An @ in its own
   # tag isn't an address to Cloudflare, and the page still reads normally
   # (ENG-12111).
-  def unscrambled_email(email)
-    email.to_s.split("@", 2).map { |part| ERB::Util.html_escape(part) }.join("<span>@</span>")
+  def cloudflare_safe_email(email)
+    email.to_s.split("@", -1).map { |part| ERB::Util.html_escape(part) }.join("<span>@</span>")
   end
 
   # A verified Speckle email earns at least TL1, but a moderator's decision wins:
