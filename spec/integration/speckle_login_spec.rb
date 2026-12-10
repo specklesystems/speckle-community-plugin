@@ -302,7 +302,7 @@ describe "Log in with Speckle" do
           expect(response.body).to include("already has a forum account")
           expect(response.body).to include('href="/my/preferences/account"')
           expect(response.body).to include('href="/password-reset"')
-          expect(response.body).not_to include("staff")
+          expect(response.body).not_to match(/staff/i)
         end
 
         it "names the secondary email when that's the one Speckle verified" do
@@ -328,6 +328,7 @@ describe "Log in with Speckle" do
           finish_sign_in
 
           expect(response.body).not_to include("already has a forum account")
+          expect(JSON.parse(cookies[:authentication_data])["email_valid"]).to eq(false)
         end
 
         it "links Speckle once its owner connects it from their preferences" do
