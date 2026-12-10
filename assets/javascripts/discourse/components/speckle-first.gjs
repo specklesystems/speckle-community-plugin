@@ -10,8 +10,9 @@ import { i18n } from "discourse-i18n";
 
 // Only links that ask for it get the Speckle-first page; forum regulars arriving
 // at /login or /signup see the stock page (ENG-12112).
-const PARAM = "with";
-const VALUE = "speckle";
+const LINK_PARAM = "with";
+const LINK_VALUE = "speckle";
+const PROVIDER = "speckle";
 
 export default class SpeckleFirst extends Component {
   @service login;
@@ -25,17 +26,18 @@ export default class SpeckleFirst extends Component {
     }
   }
 
-  get speckle() {
-    return this.login.externalLoginMethods.find((m) => m.name === VALUE);
+  get speckleMethod() {
+    return this.login.externalLoginMethods.find((m) => m.name === PROVIDER);
   }
 
   get active() {
     return (
       !this.dismissed &&
-      !!this.speckle &&
-      new URLSearchParams(window.location.search).get(PARAM) === VALUE &&
+      !!this.speckleMethod &&
+      new URLSearchParams(window.location.search).get(LINK_PARAM) ===
+        LINK_VALUE &&
       // /signup also hosts the form that finishes an external sign-up; never
-      // cover it, or Continue would loop.
+      // cover it, or Continue would loop (ENG-12112).
       !document.getElementById("data-authentication")
     );
   }
@@ -46,27 +48,37 @@ export default class SpeckleFirst extends Component {
 
   @action
   continueWithSpeckle() {
-    this.login.externalLogin(this.speckle, { signup: this.isSignup });
+    this.login.externalLogin(this.speckleMethod, { signup: this.isSignup });
   }
 
   @action
   showOtherWays() {
     this.dismissed = true;
     const url = new URL(window.location.href);
-    url.searchParams.delete(PARAM);
+    url.searchParams.delete(LINK_PARAM);
     window.history.replaceState(window.history.state, "", url);
     schedule("afterRender", () =>
       document.querySelector(".login-body input, .signup-body input")?.focus()
     );
   }
 
-  // Discourse sends every sign-in method, not just Speckle, to the
-  // destination_url cookie afterwards, so a docs link's origin survives
-  // "Other ways" too. Same-site paths only; the server re-checks.
+  // Every sign-in method reads the destination_url cookie afterwards, so a docs
+  // link's origin survives "Other ways" too. Passkey and email-code login
+  // follow that cookie without a server check, so only this forum's own paths
+  // are stored, never an off-site URL such as /\evil.example (ENG-12112).
   #rememberOrigin() {
     const origin = new URLSearchParams(window.location.search).get("origin");
-    if (origin?.startsWith("/") && !origin.startsWith("//")) {
-      cookie("destination_url", origin);
+    if (!origin) {
+      return;
+    }
+    let url;
+    try {
+      url = new URL(origin, window.location.origin);
+    } catch {
+      return;
+    }
+    if (url.origin === window.location.origin) {
+      cookie("destination_url", url.pathname + url.search + url.hash);
     }
   }
 

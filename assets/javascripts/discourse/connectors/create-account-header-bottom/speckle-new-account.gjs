@@ -3,16 +3,16 @@ import { getOwner } from "@ember/owner";
 import cookie from "discourse/lib/cookie";
 import { i18n } from "discourse-i18n";
 
-// Core already offers "Log In to link" below; this says why the form appeared
-// after Continue with Speckle, which otherwise reads as a sign-up nobody asked
-// for (ENG-12112).
+// Says why the account form appeared after a Speckle sign-in, which otherwise
+// reads as a sign-up nobody asked for, and points members at "Log In to link"
+// (ENG-12112).
 export default class SpeckleNewAccount extends Component {
-  // Core routes the "Log In to link" click in-app, and its login route records
-  // the page URL (/signup, which it refuses) instead of /associate/:token, so
-  // the member logs in and the Speckle link is dropped. Set the destination
-  // only on that click, so a stale token never outlives an abandoned form.
+  // Without this, "Log In to link" logs the member in and drops the
+  // /associate token, so Speckle never gets connected. Set the destination only
+  // on that click, so a stale token never outlives an abandoned form
+  // (ENG-12112).
   #keepAssociateDestination = (event) => {
-    const url = this.signup?.authOptions?.associate_url;
+    const url = this.authOptions?.associate_url;
     if (
       this.fromSpeckle &&
       url &&
@@ -36,12 +36,22 @@ export default class SpeckleNewAccount extends Component {
     return getOwner(this).lookup("controller:signup");
   }
 
+  get authOptions() {
+    return this.signup?.authOptions;
+  }
+
   get fromSpeckle() {
-    return this.signup?.authOptions?.auth_provider === "speckle";
+    return this.authOptions?.auth_provider === "speckle";
+  }
+
+  // An unverified Speckle email is never matched to a forum account
+  // (ADR-0001), so "no forum account uses it" could be false (ENG-12112).
+  get explains() {
+    return this.fromSpeckle && this.authOptions.email_valid;
   }
 
   <template>
-    {{#if this.fromSpeckle}}
+    {{#if this.explains}}
       <p class="speckle-new-account">{{i18n
           "speckle_first.new_account"
           email=this.signup.accountEmail

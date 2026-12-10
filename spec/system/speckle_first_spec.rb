@@ -6,15 +6,18 @@ describe "Speckle-first login and sign-up" do
   let(:login_page) { PageObjects::Pages::Login.new }
   let(:signup_page) { PageObjects::Pages::Signup.new }
 
-  def mock_speckle_auth(email: "ada@example-engineering.com", verified: true)
+  # Shaped like the strategy's own uid/info/extra mapping of the real
+  # activeUser response, so the browser sees what production sends.
+  def mock_speckle_auth
+    raw =
+      JSON.parse(File.read(File.expand_path("../fixtures/speckle/active_user_verified.json", __dir__)))
+        .dig("data", "activeUser")
     OmniAuth.config.mock_auth[:speckle] = OmniAuth::AuthHash.new(
       provider: "speckle",
-      uid: "speckle-user-1",
-      info: OmniAuth::AuthHash::InfoHash.new(email: email, name: "Ada Lovelace"),
+      uid: raw["id"],
+      info: { email: raw["email"], name: raw["name"], image: raw["avatar"] },
       extra: {
-        raw_info: {
-          verified: verified,
-        },
+        raw_info: raw,
       },
     )
     Rails.application.env_config["omniauth.auth"] = OmniAuth.config.mock_auth[:speckle]
@@ -46,6 +49,13 @@ describe "Speckle-first login and sign-up" do
     expect(page).to have_css("#login-account-name", visible: :visible)
     expect(page).to have_no_css(".speckle-first")
     expect(page).to have_current_path("/login")
+  end
+
+  it "never keeps an off-site destination from the link" do
+    visit "/login?with=speckle&origin=#{CGI.escape("/\\evil.example")}"
+
+    expect(page).to have_css(".speckle-first")
+    expect(page.evaluate_script("document.cookie")).not_to include("destination_url")
   end
 
   it "signs an existing member in and lands them where the link pointed" do
