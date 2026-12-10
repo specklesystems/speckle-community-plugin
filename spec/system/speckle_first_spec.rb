@@ -63,6 +63,13 @@ describe "Speckle-first login and sign-up" do
     expect(page.evaluate_script("document.cookie")).not_to include("destination_url")
   end
 
+  it "leaves the rest of the page at full width around the panel" do
+    visit "/signup?with=speckle"
+
+    expect(page).to have_button("Continue with Speckle")
+    expect(page.evaluate_script("document.body.offsetWidth >= window.innerWidth - 20")).to eq(true)
+  end
+
   it "signs an existing member in and lands them where the link pointed" do
     Fabricate(:user, email: "ada@example-engineering.com")
     mock_speckle_auth

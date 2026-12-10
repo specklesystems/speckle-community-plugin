@@ -29,7 +29,8 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
   end
 
   # Admin and moderator accounts never link by email; staff link from their own
-  # preferences after a password and 2FA login (ADR-0001).
+  # preferences after a password login, on an account without forum 2FA
+  # (ADR-0001).
   def find_user_by_email(auth_token)
     user = super
     user unless user&.staff?
