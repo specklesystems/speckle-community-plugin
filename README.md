@@ -45,6 +45,8 @@ mise run test   # specs, in discourse/discourse_test:release
 mise run lint   # rubocop, syntax_tree, locale lint
 ```
 
+Each PR raises `# version:` in `plugin.rb` (x.y.z: y for anything people notice, z for fixes); the Version check fails until it's higher than `main`'s. Deploy with Admin → Update → **Upgrade** on the plugin.
+
 ## Licence
 
 [Apache-2.0](LICENSE).

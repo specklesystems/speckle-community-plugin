@@ -1,0 +1,31 @@
+name: Version
+
+# Admin → Update shows the plugin.rb version; it only moves if each PR moves
+# it, and a bot bump after merge would need a push to main.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**.md", "specs/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  bumped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: plugin.rb version is higher than main's
+        run: |
+          version() { sed -n 's/^# version: *//p' | head -n1; }
+          new=$(version < plugin.rb)
+          old=$(git show "origin/${GITHUB_BASE_REF}:plugin.rb" | version)
+          highest=$(printf '%s\n%s\n' "$old" "$new" | sort -V | tail -n1)
+          if [ -z "$new" ] || [ "$new" = "$old" ] || [ "$highest" != "$new" ]; then
+            echo "::error file=plugin.rb::version is ${new:-missing}; raise it above main's $old (x.y.z: y for anything people notice, z for fixes)"
+            exit 1
+          fi
+          echo "version $old -> $new"
