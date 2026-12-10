@@ -7,4 +7,4 @@ en:
     speckle_indexing_enabled: "Keep chosen categories out of search engines and crawlers. People on the forum still see everything."
     speckle_indexing_hidden_from_search_categories: "Categories (and their subcategories) hidden from search engines and every other crawler: noindex, robots.txt, sitemap, and not served to crawler requests."
   speckle_login:
-    staff_must_connect: "%{email} belongs to your staff account. For security, Speckle can’t sign a staff account in until you connect it yourself, once, after logging in with your password. <a href='%{connect_url}'>Log in and connect Speckle</a>. Never set a password? <a href='%{reset_url}'>Reset it</a>, then come back to Log in and connect Speckle."
+    staff_must_connect: "%{email} already has a forum account, and Speckle can’t sign in to it on its own. For security, connect Speckle to it yourself, once, after logging in with your password. <a href='%{connect_url}'>Log in and connect Speckle</a>. Never set a password? <a href='%{reset_url}'>Reset it</a>, then come back to Log in and connect Speckle."

@@ -299,12 +299,13 @@ describe "Log in with Speckle" do
 
           expect(session[:current_user_id]).to be_nil
           expect(cookies[:authentication_data]).to be_blank
-          expect(response.body).to include("belongs to your staff account")
+          expect(response.body).to include("already has a forum account")
           expect(response.body).to include('href="/my/preferences/account"')
           expect(response.body).to include('href="/password-reset"')
+          expect(response.body).not_to include("staff")
         end
 
-        it "explains it when the Speckle email is the account's secondary email" do
+        it "names the secondary email when that's the one Speckle verified" do
           Fabricate(
             :secondary_email,
             user: existing,
@@ -315,10 +316,18 @@ describe "Log in with Speckle" do
           start_sign_in
           finish_sign_in
 
-          expect(session[:current_user_id]).to be_nil
           expect(response.body).to include(
-            "ada.secondary@example-engineering.com belongs to your staff account",
+            "ada.secondary@example-engineering.com already has a forum account",
           )
+        end
+
+        it "doesn't explain the account when Speckle hasn't verified the email" do
+          stub_active_user(with_active_user(verified: false))
+
+          start_sign_in
+          finish_sign_in
+
+          expect(response.body).not_to include("already has a forum account")
         end
 
         it "links Speckle once its owner connects it from their preferences" do

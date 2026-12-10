@@ -54,8 +54,9 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
 
   # Without this, staff land on a sign-up form that can never succeed: their
   # email is taken and they're never linked by email (ADR-0001, ENG-12111).
-  # Speckle has verified the email, so naming the account tells the visitor
-  # nothing they don't already own. Connect from preferences never reaches here.
+  # The message never says "staff", yet showing it still hints at a staff
+  # account: an accepted disclosure, limited to emails Speckle marks verified
+  # (ADR-0001).
   def unlinked_staff?(result, auth_token)
     return false if result.user || !primary_email_verified?(auth_token)
 
