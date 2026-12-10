@@ -37,6 +37,8 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
 
   def after_authenticate(auth_token, existing_account: nil)
     result = super
+    return stop_for_unlinked_staff(result, auth_token) if unlinked_staff?(result, auth_token)
+
     raise_to_basic_user(result.user) if result.user && primary_email_verified?(auth_token)
     result
   end
@@ -49,6 +51,30 @@ class Auth::SpeckleAuthenticator < ::Auth::ManagedAuthenticator
   end
 
   private
+
+  # Without this, staff land on a sign-up form that can never succeed: their
+  # email is taken and they're never linked by email (ADR-0001, ENG-12111).
+  # The message never says "staff", yet showing it still hints at a staff
+  # account: an accepted disclosure, limited to emails Speckle marks verified
+  # (ADR-0001).
+  def unlinked_staff?(result, auth_token)
+    return false if result.user || !primary_email_verified?(auth_token)
+
+    email = auth_token.dig(:info, :email)
+    email.present? && !!User.find_by_email(email)&.staff?
+  end
+
+  def stop_for_unlinked_staff(result, auth_token)
+    result.failed = true
+    result.failed_reason =
+      I18n.t(
+        "speckle_login.staff_must_connect",
+        email: ERB::Util.html_escape(auth_token.dig(:info, :email)),
+        connect_url: "#{Discourse.base_path}/my/preferences/account",
+        reset_url: "#{Discourse.base_path}/password-reset",
+      )
+    result
+  end
 
   # A verified Speckle email earns at least TL1, but a moderator's decision wins:
   # TrustLevelGranter only raises, yet ignores locks and silencing (spec
