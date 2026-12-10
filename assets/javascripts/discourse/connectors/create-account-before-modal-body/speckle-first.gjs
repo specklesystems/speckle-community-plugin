@@ -1,3 +1,3 @@
 import SpeckleFirst from "../../components/speckle-first.gjs";
 
-<template><SpeckleFirst @context="signup" /></template>
+export default <template><SpeckleFirst @context="signup" /></template>

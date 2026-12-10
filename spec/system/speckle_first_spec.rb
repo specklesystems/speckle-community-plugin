@@ -10,12 +10,17 @@ describe "Speckle-first login and sign-up" do
   # activeUser response, so the browser sees what production sends.
   def mock_speckle_auth
     raw =
-      JSON.parse(File.read(File.expand_path("../fixtures/speckle/active_user_verified.json", __dir__)))
-        .dig("data", "activeUser")
+      JSON.parse(
+        File.read(File.expand_path("../fixtures/speckle/active_user_verified.json", __dir__)),
+      ).dig("data", "activeUser")
     OmniAuth.config.mock_auth[:speckle] = OmniAuth::AuthHash.new(
       provider: "speckle",
       uid: raw["id"],
-      info: { email: raw["email"], name: raw["name"], image: raw["avatar"] },
+      info: {
+        email: raw["email"],
+        name: raw["name"],
+        image: raw["avatar"],
+      },
       extra: {
         raw_info: raw,
       },
