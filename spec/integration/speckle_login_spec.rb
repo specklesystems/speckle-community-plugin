@@ -316,9 +316,10 @@ describe "Log in with Speckle" do
           start_sign_in
           finish_sign_in
 
-          expect(response.body).to include(
+          expect(Nokogiri.HTML5(response.body).text).to include(
             "ada.secondary@example-engineering.com already has a forum account",
           )
+          expect(response.body).not_to include("ada.secondary@example-engineering.com")
         end
 
         it "doesn't explain the account when Speckle hasn't verified the email" do
