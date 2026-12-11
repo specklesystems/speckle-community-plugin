@@ -9,3 +9,71 @@ on:
 jobs:
   ci:
     uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+
+  # The upgrader cycles web workers, so a push that does not change the
+  # plugin must not start one. The range is the whole push, not the tip
+  # commit: a rebase-merge can put the plugin change under a docs tip.
+  forum_changes:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ci.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: gate
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          deploy=true
+          if [[ "$BEFORE" =~ ^[0-9a-fA-F]{40}$ && ! "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}"; then
+            deploy=false
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              case "$file" in
+                *.md | specs/*) ;;
+                *)
+                  deploy=true
+                  break
+                  ;;
+              esac
+            done < <(git diff --name-only "$BEFORE" "$AFTER")
+          else
+            echo "Previous commit is not in this checkout. The forum upgrade will run."
+          fi
+          echo "deploy=$deploy" >>"$GITHUB_OUTPUT"
+          if [ "$deploy" = true ]; then
+            echo "Forum upgrade will run."
+          else
+            echo "Only markdown and specs changed. Skipping the forum upgrade."
+          fi
+
+  # DISCOURSE_API_KEY is a secret on the forum environment, which only main
+  # can use. A pull request runs as refs/pull/N/merge, so it cannot read that
+  # secret. Do not also store the key as a repository secret: this workflow
+  # runs on pull_request, and a same-repo pull request can read those.
+  deploy:
+    needs: [ci, forum_changes]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ci.result == 'success' && needs.forum_changes.result == 'success' && needs.forum_changes.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    environment: forum
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Upgrade the plugin on the forum
+        env:
+          DISCOURSE_API_KEY: ${{ secrets.DISCOURSE_API_KEY }}
+          DISCOURSE_API_USERNAME: ${{ vars.DISCOURSE_API_USERNAME || 'system' }}
+          DISCOURSE_URL: ${{ vars.DISCOURSE_URL || 'https://speckle.community' }}
+        run: .github/scripts/upgrade-forum-plugin.sh

@@ -45,7 +45,9 @@ mise run test   # specs, in discourse/discourse_test:release
 mise run lint   # rubocop, syntax_tree, locale lint
 ```
 
-Each PR raises `# version:` in `plugin.rb` (x.y.z: y for anything people notice, z for fixes); the Version check fails until it's higher than `main`'s. Deploy with Admin → Update → **Upgrade** on the plugin.
+Each PR raises `# version:` in `plugin.rb` (x.y.z: y for anything people notice, z for fixes); the Version check fails until it's higher than `main`'s.
+
+A push to `main` that changes more than markdown and `specs/` runs that same Upgrade on [speckle.community](https://speckle.community) after CI passes. The API key is the Actions secret `DISCOURSE_API_KEY` on the `forum` environment (only `main` can use it): an admin key that can act as the `system` user. Put it on that environment, not in repository secrets. A pull request cannot read it. Optional Actions variables: `DISCOURSE_API_USERNAME` (default `system`) and `DISCOURSE_URL` (default `https://speckle.community`). The job does not install the plugin; the forum still needs the clone in `app.yml`.
 
 ## Licence
 
