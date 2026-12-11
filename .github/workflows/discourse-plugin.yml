@@ -74,6 +74,6 @@ jobs:
       - name: Upgrade the plugin on the forum
         env:
           DISCOURSE_API_KEY: ${{ secrets.DISCOURSE_API_KEY }}
-          DISCOURSE_API_USERNAME: ${{ vars.DISCOURSE_API_USERNAME || 'system' }}
+          DISCOURSE_API_USERNAME: ${{ vars.DISCOURSE_API_USERNAME }}
           DISCOURSE_URL: ${{ vars.DISCOURSE_URL || 'https://speckle.community' }}
         run: .github/scripts/upgrade-forum-plugin.sh

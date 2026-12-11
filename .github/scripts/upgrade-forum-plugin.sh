@@ -13,12 +13,19 @@
 set -euo pipefail
 
 : "${DISCOURSE_URL:=https://speckle.community}"
-: "${DISCOURSE_API_USERNAME:=system}"
 POLL_SECONDS="${POLL_SECONDS:-15}"
 DEADLINE_SECONDS="${DEADLINE_SECONDS:-$((45 * 60))}"
 # Rails has to boot before the upgrader writes "running". Longer than that,
 # and this job looks again instead of trusting a stale "complete".
 START_GRACE_SECONDS="${START_GRACE_SECONDS:-180}"
+
+# docker_manager's upgrade runner raises when the requesting user's id is <= 0,
+# before it writes "running". The system user is -1, so acting as it never
+# upgrades anything (scripts/docker_manager_upgrade.rb in discourse/docker_manager).
+if [[ -z "${DISCOURSE_API_USERNAME:-}" || "$DISCOURSE_API_USERNAME" == "system" ]]; then
+  echo "DISCOURSE_API_USERNAME must name a real admin account on the forum, not ${DISCOURSE_API_USERNAME:-an empty value}. Set it as an Actions variable on the forum environment; DISCOURSE_API_KEY must be able to act as that user." >&2
+  exit 1
+fi
 
 if [[ -z "${DISCOURSE_API_KEY:-}" ]]; then
   echo "DISCOURSE_API_KEY is not set. Add it as a secret on the forum environment: an admin API key that can act as ${DISCOURSE_API_USERNAME}. Do not add it as a repository secret; a pull request from this repo can read those." >&2
@@ -238,6 +245,27 @@ poll_ours() {
   exit 1
 }
 
+# Exits unless the key acts as an admin with a positive user id.
+check_api_user() {
+  local row
+  while ((SECONDS < deadline)); do
+    request GET "$DISCOURSE_URL/session/current.json"
+    if accept_http "GET /session/current.json"; then
+      if row=$(printf '%s' "$RESP_BODY" | jq -r '.current_user | [(.id // 0 | tostring), (if .admin == true then "yes" else "no" end)] | join("\t")'); then
+        break
+      fi
+      echo "GET /session/current.json did not return a user; retrying" >&2
+    fi
+    sleep_or_stop
+  done
+  local id=${row%%$'\t'*} admin=${row#*$'\t'}
+  if ((id <= 0)) || [[ "$admin" != "yes" ]]; then
+    echo "The API key acts as ${DISCOURSE_API_USERNAME} (user id ${id}, admin: ${admin}). The forum upgrade needs an admin with a positive user id." >&2
+    exit 1
+  fi
+}
+
+check_api_user
 echo "Upgrading ${plugin_name} on ${DISCOURSE_URL}"
 
 posted=""

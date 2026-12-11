@@ -48,7 +48,7 @@ mise run lint:frontend   # eslint, stylelint, prettier, tsc
 
 Each PR raises `# version:` in `plugin.rb` (x.y.z: y for anything people notice, z for fixes); the Version check fails until it's higher than `main`'s.
 
-A push to `main` that changes more than markdown and `specs/` runs that same Upgrade on [speckle.community](https://speckle.community) after CI passes. The API key is the Actions secret `DISCOURSE_API_KEY` on the `forum` environment (only `main` can use it): an admin key that can act as the `system` user. Put it on that environment, not in repository secrets. A pull request cannot read it. Optional Actions variables: `DISCOURSE_API_USERNAME` (default `system`) and `DISCOURSE_URL` (default `https://speckle.community`). The job does not install the plugin; the forum still needs the clone in `app.yml`.
+A push to `main` that changes more than markdown and `specs/` runs that same Upgrade on [speckle.community](https://speckle.community) after CI passes. The API key is the Actions secret `DISCOURSE_API_KEY` on the `forum` environment (only `main` can use it): an admin key that can act as the user named by the Actions variable `DISCOURSE_API_USERNAME`, also on that environment. That user must be a real admin account: Discourse refuses to start an upgrade for `system`, so the job stops before it posts one. Put the key on that environment, not in repository secrets. A pull request cannot read it. Optional Actions variable: `DISCOURSE_URL` (default `https://speckle.community`). The job does not install the plugin; the forum still needs the clone in `app.yml`.
 
 ## Licence
 
