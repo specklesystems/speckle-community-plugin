@@ -43,6 +43,7 @@ Needs Docker and [mise](https://mise.jdx.dev).
 ```sh
 mise run test   # specs, in discourse/discourse_test:release
 mise run lint   # rubocop, syntax_tree, locale lint
+mise run lint:frontend   # eslint, stylelint, prettier, tsc
 ```
 
 Each PR raises `# version:` in `plugin.rb` (x.y.z: y for anything people notice, z for fixes); the Version check fails until it's higher than `main`'s.

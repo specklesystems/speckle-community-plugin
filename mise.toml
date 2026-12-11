@@ -1,6 +1,12 @@
 # Discourse plugins run inside Discourse core, so tests and lint run in
 # Discourse's own test image instead of a local Ruby/Postgres/Redis setup.
 
+# Frontend lint (eslint, stylelint, prettier, tsc) runs locally. Keep these pins
+# in step with package.json `engines` and `packageManager`.
+[tools]
+node = "22.17.1"
+pnpm = "12.11.2"
+
 [vars]
 image = "discourse/discourse_test:release"
 plugin = "speckle-community-plugin"
@@ -25,3 +31,16 @@ docker run --rm {{vars.mount}} --entrypoint bash {{vars.image}} -c '
 [tasks.pull]
 description = "Pull the latest Discourse test image"
 run = "docker pull {{vars.image}}"
+
+[tasks.install]
+description = "Install the frontend lint dependencies"
+run = "pnpm install"
+
+[tasks."lint:frontend"]
+description = "Run eslint, stylelint, prettier and tsc on the plugin's frontend"
+depends = ["install"]
+run = "pnpm lint"
+
+[tasks.agents-sync]
+description = "Sync agent config (shared atlas set + agents/) into .claude/skills, .agents/skills, .mcp.json, .codex/config.toml"
+run = 'python3 "${ATLAS_ROOT:-..}/atlas/scripts/sync-agents.py" --repo .'
