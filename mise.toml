@@ -4,7 +4,7 @@
 # Frontend lint (eslint, stylelint, prettier, tsc) runs locally. Keep these pins
 # in step with package.json `engines` and `packageManager`.
 [tools]
-node = "22"
+node = "22.17.1"
 pnpm = "12.11.2"
 
 [vars]
@@ -36,8 +36,9 @@ run = "docker pull {{vars.image}}"
 description = "Install the frontend lint dependencies"
 run = "pnpm install"
 
-[tasks."lint:js"]
-description = "Run eslint, stylelint, prettier and tsc on the plugin's frontend (after mise run install)"
+[tasks."lint:frontend"]
+description = "Run eslint, stylelint, prettier and tsc on the plugin's frontend"
+depends = ["install"]
 run = "pnpm lint"
 
 [tasks.agents-sync]

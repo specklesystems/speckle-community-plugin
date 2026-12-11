@@ -67,7 +67,7 @@ Tracked sources: this file, repo-local `agents/skills/` and `agents/mcp/`
 `.codex/hooks.json`, and omp's `.omp/extensions/atlas-sync.js`.
 `.claude/skills/`, `.agents/skills/`, `.mcp.json`, `.codex/config.toml` and
 the block below are written by `../atlas/scripts/sync-agents.py` (session
-start, `mise run agents-sync` at the atlas root) — edit the source, never the
+start, `mise run agents-sync`) — edit the source, never the
 output. Layout, opt-in shared MCP servers and collision rules:
 `../atlas/agents/README.md`.
 
