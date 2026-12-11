@@ -245,21 +245,25 @@ poll_ours() {
   exit 1
 }
 
-# Exits unless the key acts as an admin with a positive user id.
 check_api_user() {
-  local row
+  local id="" admin=""
   while ((SECONDS < deadline)); do
     request GET "$DISCOURSE_URL/session/current.json"
     if accept_http "GET /session/current.json"; then
+      local row
       if row=$(printf '%s' "$RESP_BODY" | jq -r '.current_user | [(.id // 0 | tostring), (if .admin == true then "yes" else "no" end)] | join("\t")'); then
+        IFS=$'\t' read -r id admin <<<"$row"
         break
       fi
-      echo "GET /session/current.json did not return a user; retrying" >&2
+      echo "GET /session/current.json did not return JSON; retrying" >&2
     fi
     sleep_or_stop
   done
-  local id=${row%%$'\t'*} admin=${row#*$'\t'}
-  if ((id <= 0)) || [[ "$admin" != "yes" ]]; then
+  if [[ -z "$id" ]]; then
+    echo "Timed out after ${DEADLINE_SECONDS}s checking which user the API key acts as." >&2
+    exit 1
+  fi
+  if [[ ! "$id" =~ ^-?[0-9]+$ ]] || ((id <= 0)) || [[ "$admin" != "yes" ]]; then
     echo "The API key acts as ${DISCOURSE_API_USERNAME} (user id ${id}, admin: ${admin}). The forum upgrade needs an admin with a positive user id." >&2
     exit 1
   fi
