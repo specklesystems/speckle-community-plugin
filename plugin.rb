@@ -2,7 +2,7 @@
 
 # name: speckle-community-plugin
 # about: Speckle's own features for the Speckle community forum
-# version: 0.2.2
+# version: 0.2.3
 # authors: Speckle
 # url: https://github.com/specklesystems/speckle-community-plugin
 
